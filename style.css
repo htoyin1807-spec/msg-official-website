@@ -307,3 +307,24 @@ footer {
     margin: 0;
     font-size: 17px;
 }
+/* EXECUTIVE DIRECTORY ENHANCEMENTS */
+
+#executives h3 {
+    color: #075c3b;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.executive-card {
+    min-width: 0;
+    border-top: 4px solid #075c3b;
+}
+
+.executive-card h3 {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.executive-card p {
+    line-height: 1.6;
+}
