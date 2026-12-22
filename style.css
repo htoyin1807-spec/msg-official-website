@@ -384,3 +384,26 @@ footer {
 .executive-card p {
     line-height: 1.6;
 }
+.membership-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.membership-card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.membership-card h3 {
+    color: #075b36;
+    margin-bottom: 12px;
+}
+
+.membership-card p,
+.membership-card li {
+    line-height: 1.7;
+}
