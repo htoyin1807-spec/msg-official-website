@@ -179,3 +179,29 @@ footer {
 .department-card ul {
     padding-left: 20px;
 }
+/* LEADERSHIP SECTION */
+
+.leadership-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.leadership-card {
+    background: #f5faf6;
+    border-top: 5px solid #075c3b;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+
+.leadership-card h3 {
+    color: #075c3b;
+    margin-top: 0;
+}
+
+#leadership ul {
+    padding-left: 25px;
+    margin-top: 15px;
+}
