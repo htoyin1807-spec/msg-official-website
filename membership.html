@@ -1,1 +1,82 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSG Membership Registration</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>MSG Membership Registration</h1>
+    <p>Muslim Students Guard, FUT Minna</p>
+    <p>Kalimatullah Hiya Ulya.</p>
+</header>
+
+<main>
+    <section>
+        <h2>Membership Application</h2>
+
+        <p>
+            Complete this form accurately. Submission does not
+            automatically grant membership. All applications
+            are subject to verification and approval.
+        </p>
+
+        <form id="membership-form">
+
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" required>
+
+            <label for="matric_number">FUT Minna Matriculation Number</label>
+            <input type="text" id="matric_number" required>
+
+            <label for="intake_number">MSG Intake Number</label>
+            <input
+                type="text"
+                id="intake_number"
+                placeholder="MSG/lightsky027/F003"
+                required
+            >
+
+            <label for="department">Department</label>
+            <select id="department" required>
+                <option value="">Select department</option>
+                <option value="Intelligence Department">Intelligence</option>
+                <option value="Medical Department">Medical</option>
+                <option value="Combat Department">Combat</option>
+            </select>
+
+            <label for="level">Academic Level</label>
+            <select id="level" required>
+                <option value="">Select level</option>
+                <option value="100 Level">100 Level</option>
+                <option value="200 Level">200 Level</option>
+                <option value="300 Level">300 Level</option>
+                <option value="400 Level">400 Level</option>
+                <option value="500 Level">500 Level</option>
+            </select>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required>
+
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" required>
+
+            <label for="message">Additional Information (Optional)</label>
+            <textarea id="message"></textarea>
+
+            <button type="submit">Submit Application</button>
+
+            <p id="form-message"></p>
+
+        </form>
+    </section>
+</main>
+
+</body>
+</html>
+
