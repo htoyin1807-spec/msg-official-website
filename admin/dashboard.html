@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSG Admin Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f2;
+    color: #24352b;
+}
+
+header {
+    background: #075b35;
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h2 {
+    margin: 0;
+}
+
+button {
+    border: none;
+    padding: 11px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.logout {
+    background: white;
+    color: #075b35;
+    font-weight: bold;
+}
+
+main {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.welcome {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.card h3 {
+    color: #075b35;
+    margin-top: 0;
+}
+
+.number {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.status {
+    margin-top: 20px;
+    color: #666;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>MSG Administration</h2>
+    <button class="logout" id="logoutButton">
+        Logout
+    </button>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h2>Welcome, <span id="adminName">Administrator</span></h2>
+        <p>Muslim Students Guard, FUT Minna</p>
+        <p>Role: <strong id="adminRole">Verifying...</strong></p>
+    </section>
+
+    <section class="dashboard-grid">
+
+        <div class="card">
+            <h3>Officers</h3>
+            <p class="number" id="officerCount">—</p>
+            <p>Registered officer records</p>
+        </div>
+
+        <div class="card">
+            <h3>Departments</h3>
+            <p class="number" id="departmentCount">—</p>
+            <p>MSG departments</p>
+        </div>
+
+        <div class="card">
+            <h3>Activities</h3>
+            <p class="number" id="activityCount">—</p>
+            <p>Published activities</p>
+        </div>
+
+        <div class="card">
+            <h3>Announcements</h3>
+            <p class="number" id="announcementCount">—</p>
+            <p>Published announcements</p>
+        </div>
+
+    </section>
+
+    <p class="status" id="statusMessage">
+        Connecting to MSG database...
+    </p>
+
+</main>
+
+<footer>
+    Official MSG Administration Portal
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "YOUR_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function loadDashboard() {
+    const status = document.getElementById("statusMessage");
+
+    try {
+        const { data: sessionData, error: sessionError } =
+            await client.auth.getSession();
+
+        if (sessionError || !sessionData.session) {
+            window.location.replace("index.html");
+            return;
+        }
+
+        const user = sessionData.session.user;
+
+        const { data: profile, error: profileError } =
+            await client
+                .from("profiles")
+                .select("full_name, role")
+                .eq("id", user.id)
+                .single();
+
+        if (profileError || !profile || profile.role !== "super_admin") {
+            await client.auth.signOut();
+            window.location.replace("index.html");
+            return;
+        }
+
+        document.getElementById("adminName").textContent =
+            profile.full_name;
+
+        document.getElementById("adminRole").textContent =
+            "Super Administrator";
+
+        const tables = [
+            ["officers", "officerCount"],
+            ["departments", "departmentCount"],
+            ["activities", "activityCount"],
+            ["announcements", "announcementCount"]
+        ];
+
+        for (const [table, elementId] of tables) {
+            const { count, error } = await client
+                .from(table)
+                .select("*", {
+                    count: "exact",
+                    head: true
+                });
+
+            if (!error) {
+                document.getElementById(elementId).textContent = count;
+            } else {
+                document.getElementById(elementId).textContent = "Unavailable";
+            }
+        }
+
+        status.textContent = "MSG database connected successfully.";
+
+    } catch (error) {
+        status.textContent = "Unable to load dashboard. Please sign in again.";
+    }
+}
+
+document.getElementById("logoutButton").addEventListener(
+    "click",
+    async function() {
+        await client.auth.signOut();
+        window.location.replace("index.html");
+    }
+);
+
+loadDashboard();
+</script>
+
+</body>
+</html>
