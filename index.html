@@ -451,52 +451,20 @@
     </p>
 
 </section>
-    
-     
+
 <section id="gallery">
 
     <h2>MSG Gallery</h2>
 
     <p>
         Welcome to the official gallery of the Muslim
-        Students Guard, FUT Minna. This gallery captures
-        memorable moments, programmes, activities and
-        experiences that document the history and journey
-        of our organisation.
+        Students Guard, FUT Minna. Explore selected
+        photographs documenting our programmes,
+        activities and institutional journey.
     </p>
 
-    <div class="gallery-container">
-
-        <div class="gallery-item">
-            <img src="gallery1.jpg"
-                 alt="Muslim Students Guard">
-        </div>
-
-        <div class="gallery-item">
-            <img src="gallery2.jpg"
-                 alt="MSG members">
-        </div>
-
-        <div class="gallery-item">
-            <img src="gallery3.jpg"
-                 alt="MSG gathering">
-        </div>
-
-        <div class="gallery-item">
-            <img src="gallery4.jpg"
-                 alt="MSG programme">
-        </div>
-
-        <div class="gallery-item">
-            <img src="gallery5.jpg"
-                 alt="MSG members and leadership">
-        </div>
-
-        <div class="gallery-item">
-            <img src="Gallery6.jpg"
-                 alt="MSG memorable moments">
-        </div>
-
+    <div id="public-gallery-container">
+        <p>Loading gallery photographs...</p>
     </div>
 
 </section>
@@ -834,7 +802,62 @@ async function loadPublicAnnouncements() {
     });
 }
 
-loadPublicAnnouncements();
+
+async function loadPublicGallery() {
+
+    const container = document.getElementById(
+        "public-gallery-container"
+    );
+
+    const { data, error } = await supabaseClient
+        .from("gallery")
+        .select("title, description, image_url, created_at")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        container.textContent = "Unable to load gallery photographs.";
+        console.error(error);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        container.textContent = "No gallery photographs available.";
+        return;
+    }
+
+    container.innerHTML = "";
+
+    const grid = document.createElement("div");
+    grid.className = "public-gallery-grid";
+
+    data.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "public-gallery-card";
+
+        const image = document.createElement("img");
+        image.src = item.image_url;
+        image.alt = item.title;
+        image.loading = "lazy";
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+
+        const description = document.createElement("p");
+        description.textContent = item.description || "";
+
+        card.append(image, title, description);
+        grid.appendChild(card);
+
+    });
+
+    container.appendChild(grid);
+}
+
+loadPublicGallery();
+
+    loadPublicAnnouncements();
     
 loadPublicActivities();
 
