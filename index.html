@@ -500,8 +500,6 @@
 
 </section>
 
-
-        
 <section id="executives">
 
     <h2>MSG Executive Leadership</h2>
@@ -513,129 +511,15 @@
         Minna.
     </p>
 
-    <h3>Command Leadership</h3>
+    <div id="executive-container"
+         class="executive-container">
 
-    <div class="executive-container">
-
-        <div class="executive-card">
-            <h3>Umar Muhammad Sani</h3>
-            <p>Wakeel (Commanding Officer)</p>
-            <p>Civil Engineering, 500 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Ibrahim Bilal</h3>
-            <p>Naibul Wakeel (D.C.O.)</p>
-            <p>Library and Information Science, 500 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Adamu Aliyu Ali</h3>
-            <p>Naibul Wakeel, Gidan Kwano</p>
-            <p>Building, 500 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Dhkrullah Summayah Ahwoiyza</h3>
-            <p>Wakeelah</p>
-            <p>Mathematics, 300 Level</p>
-        </div>
-
-    </div>
-
-    <h3>Principal Administrative Officers</h3>
-
-    <div class="executive-container">
-
-        <div class="executive-card">
-            <h3>Abdulrahman Hassan Enagi</h3>
-            <p>Account Officer</p>
-            <p>Biochemistry, 300 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Ally Miqdad Olawale</h3>
-            <p>Adjutant</p>
-            <p>Industrial Chemistry, 500 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Abdulrasheed Taoheed</h3>
-            <p>Adjutant, Bosso</p>
-            <p>Science Education, 500 Level</p>
-        </div>
-
-    </div>
-
-    <h3>Combat Department</h3>
-
-    <div class="executive-container">
-
-        <div class="executive-card">
-            <h3>Hassan Abdulrazak Muhammad</h3>
-            <p>Training Officer</p>
-            <p>Telecommunication Engineering, 500 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Muhammed Umar Dogonyaro</h3>
-            <p>Training Officer, Bosso</p>
-            <p>Information Technology and Engineering, 200 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Fatima Salihu Ahmad</h3>
-            <p>Sister Training Officer</p>
-            <p>Chemistry, 400 Level</p>
-        </div>
-
-    </div>
-
-    <h3>Intelligence Department</h3>
-
-    <div class="executive-container">
-
-        <div class="executive-card">
-            <h3>Muhammad Akolade Yahya</h3>
-            <p>Intelligence Officer, Gidan Kwano</p>
-            <p>Cyber Security, 300 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Abdulrahman Abdulhayyu</h3>
-            <p>Intelligence Officer, Bosso</p>
-            <p>Science Education, 500 Level</p>
-        </div>
-
-    </div>
-
-    <h3>Medical Department</h3>
-
-    <div class="executive-container">
-
-        <div class="executive-card">
-            <h3>Lamidi Samad Ayinde</h3>
-            <p>Medical Officer, Bosso</p>
-            <p>Information Technology and Engineering, 300 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Idris Nafisat Opeyemi</h3>
-            <p>Medical Officer, Gidan Kwano</p>
-            <p>Public Health, 200 Level</p>
-        </div>
-
-        <div class="executive-card">
-            <h3>Muhammad Sulaiman De-Prof</h3>
-            <p>Medical Officer, Gidan Kwano</p>
-            <p>Industrial Chemistry, 300 Level</p>
-        </div>
+        <p>Loading executive officers...</p>
 
     </div>
 
 </section>
 
-        
 <section id="membership">
     <h2>Membership and Recruitment</h2>
 
@@ -740,4 +624,82 @@
     </p>
 </footer>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "YOUR_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function loadExecutives() {
+
+    const container = document.getElementById(
+        "executive-container"
+    );
+
+    const { data, error } = await supabaseClient
+        .from("officers")
+        .select(`
+            full_name,
+            position,
+            programme,
+            level,
+            campus,
+            departments(name)
+        `)
+        .eq("is_published", true)
+        .order("display_order", { ascending: true });
+
+    if (error) {
+        container.textContent =
+            "Unable to load executive officers.";
+        console.error(error);
+        return;
+    }
+
+    container.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        container.textContent =
+            "No published executive officers available.";
+        return;
+    }
+
+    data.forEach(officer => {
+
+        const card = document.createElement("div");
+        card.className = "executive-card";
+
+        const name = document.createElement("h3");
+        name.textContent = officer.full_name;
+
+        const position = document.createElement("p");
+        position.textContent = officer.position;
+
+        const programme = document.createElement("p");
+        programme.textContent =
+            [officer.programme, officer.level]
+            .filter(Boolean).join(", ");
+
+        const campus = document.createElement("p");
+        campus.textContent = officer.campus || "";
+
+        card.appendChild(name);
+        card.appendChild(position);
+        card.appendChild(programme);
+        card.appendChild(campus);
+
+        container.appendChild(card);
+    });
+}
+
+loadExecutives();
+</script>
+
+</body>
 </html>
