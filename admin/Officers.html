@@ -2,18 +2,266 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MSG Officers Management</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSG Officers Management</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f2;
+    margin: 0;
+    padding: 20px;
+    color: #24352b;
+}
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+h1, h2 {
+    color: #075b35;
+}
+form, .officer-card {
+    background: white;
+    padding: 20px;
+    margin: 18px 0;
+    border-radius: 10px;
+}
+input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    box-sizing: border-box;
+}
+button {
+    background: #075b35;
+    color: white;
+    border: 0;
+    border-radius: 5px;
+}
+.delete {
+    background: #b42318;
+}
+a {
+    color: #075b35;
+}
+</style>
 </head>
+
 <body>
-    <h1>MSG Officers Management</h1>
-    <p>Manage the official MSG executive directory.</p>
+<div class="container">
 
-    <a href="dashboard.html">Back to Dashboard</a>
+<h1>MSG Officers Management</h1>
+<p>Manage the official executive directory.</p>
 
-    <div id="officersList">
-        Loading officers...
-    </div>
+<a href="dashboard.html">Back to Dashboard</a>
+
+<h2>Add Officer</h2>
+
+<form id="officerForm">
+    <input id="fullName" placeholder="Full name" required>
+
+    <input id="position" placeholder="Official position" required>
+
+    <select id="department" required>
+        <option value="">Select department</option>
+    </select>
+
+    <input id="programme" placeholder="Programme">
+    <input id="level" placeholder="Level">
+    <input id="campus" placeholder="Campus">
+    <input id="photo" type="url" placeholder="Photo URL (optional)">
+
+    <button type="submit">Add Officer</button>
+</form>
+
+<h2>Existing Officers</h2>
+<div id="officersList">Loading officers...</div>
+
+<p id="message" role="status"></p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+async function checkAdmin() {
+    const { data: sessionData } = await client.auth.getSession();
+
+    if (!sessionData.session) {
+        location.replace("index.html");
+        return false;
+    }
+
+    const { data: profile, error } = await client
+        .from("profiles")
+        .select("role")
+        .eq("id", sessionData.session.user.id)
+        .single();
+
+    if (error || !profile ||
+        !["super_admin", "admin"].includes(profile.role)) {
+        await client.auth.signOut();
+        location.replace("index.html");
+        return false;
+    }
+
+    return true;
+}
+
+async function loadDepartments() {
+    const { data, error } = await client
+        .from("departments")
+        .select("id, name")
+        .order("name");
+
+    if (error) throw error;
+
+    const select = document.getElementById("department");
+
+    data.forEach(dept => {
+        const option = document.createElement("option");
+        option.value = dept.id;
+        option.textContent = dept.name;
+        select.appendChild(option);
+    });
+}
+
+async function loadOfficers() {
+    const list = document.getElementById("officersList");
+
+    const { data, error } = await client
+        .from("officers")
+        .select("id, full_name, position, programme, level, campus, is_published")
+        .order("display_order");
+
+    if (error) {
+        list.textContent = "Unable to load officers.";
+        return;
+    }
+
+    list.replaceChildren();
+
+    data.forEach(officer => {
+        const card = document.createElement("div");
+        card.className = "officer-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = officer.full_name;
+
+        const details = document.createElement("p");
+        details.textContent =
+            officer.position + " | " +
+            (officer.programme || "Programme not supplied") +
+            " | " + (officer.level || "Level not supplied") +
+            " | " + (officer.campus || "Campus not supplied");
+
+        const status = document.createElement("p");
+        status.textContent = officer.is_published
+            ? "Published"
+            : "Not published";
+
+        const publishButton = document.createElement("button");
+        publishButton.textContent = officer.is_published
+            ? "Unpublish"
+            : "Publish";
+
+        publishButton.onclick = async () => {
+            const { error } = await client
+                .from("officers")
+                .update({ is_published: !officer.is_published })
+                .eq("id", officer.id);
+
+            if (error) {
+                alert("Update failed: " + error.message);
+                return;
+            }
+
+            loadOfficers();
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete";
+        deleteButton.textContent = "Delete";
+
+        deleteButton.onclick = async () => {
+            if (!confirm("Are you sure you want to delete this officer?")) {
+                return;
+            }
+
+            const { error } = await client
+                .from("officers")
+                .delete()
+                .eq("id", officer.id);
+
+            if (error) {
+                alert("Delete failed: " + error.message);
+                return;
+            }
+
+            loadOfficers();
+        };
+
+        card.append(heading, details, status,
+                    publishButton, deleteButton);
+
+        list.appendChild(card);
+    });
+}
+
+document.getElementById("officerForm")
+.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const message = document.getElementById("message");
+
+    const officer = {
+        full_name: document.getElementById("fullName").value.trim(),
+        position: document.getElementById("position").value.trim(),
+        department_id: document.getElementById("department").value,
+        programme: document.getElementById("programme").value.trim(),
+        level: document.getElementById("level").value.trim(),
+        campus: document.getElementById("campus").value.trim(),
+        photo_url: document.getElementById("photo").value.trim() || null,
+        is_published: false
+    };
+
+    const { error } = await client
+        .from("officers")
+        .insert(officer);
+
+    if (error) {
+        message.textContent = "Error: " + error.message;
+        return;
+    }
+
+    message.textContent = "Officer added successfully.";
+    event.target.reset();
+    loadOfficers();
+});
+
+async function startPage() {
+    try {
+        if (!await checkAdmin()) return;
+
+        await loadDepartments();
+        await loadOfficers();
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Unable to initialise page: " + error.message;
+    }
+}
+
+startPage();
+</script>
+
 </body>
 </html>
