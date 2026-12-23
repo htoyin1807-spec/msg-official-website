@@ -686,9 +686,26 @@ async function loadExecutives() {
             [officer.programme, officer.level]
             .filter(Boolean).join(", ");
 
+        
+const photo = document.createElement("img");
+
+if (officer.photo_url) {
+    photo.src = officer.photo_url;
+    photo.alt = officer.full_name;
+    photo.style.width = "120px";
+    photo.style.height = "120px";
+    photo.style.objectFit = "cover";
+    photo.style.borderRadius = "50%";
+    photo.style.margin = "0 auto 15px";
+    photo.style.display = "block";
+} else {
+    photo.style.display = "none";
+}
+
         const campus = document.createElement("p");
         campus.textContent = officer.campus || "";
 
+        card.appendChild(photo);
         card.appendChild(name);
         card.appendChild(position);
         card.appendChild(programme);
