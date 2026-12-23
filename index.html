@@ -28,6 +28,7 @@
     <a href="#history">Our History</a>
     <a href="#departments">Departments</a>
     <a href="#leadership">Leadership</a>
+    <a href="#announcements">Announcements</a>
     <a href="#activities">Activities</a>
     <a href="#gallery">Gallery</a>
     <a href="#executives">Executive Leadership</a>
@@ -356,7 +357,22 @@
 
 </section>
 
- 
+ <section id="announcements">
+
+    <h2>Official Announcements</h2>
+
+    <p>
+        Stay informed about official notices, important
+        updates and announcements from the Muslim
+        Students Guard, FUT Minna.
+    </p>
+
+    <div id="public-announcements-container">
+        <p>Loading announcements...</p>
+    </div>
+
+ </section>
+        
 <section id="activities">
 
     <h2>Our Activities and Programmes</h2>
@@ -435,6 +451,7 @@
     </p>
 
 </section>
+    
      
 <section id="gallery">
 
@@ -766,6 +783,59 @@ async function loadPublicActivities() {
     });
 }
 
+
+async function loadPublicAnnouncements() {
+
+    const container = document.getElementById(
+        "public-announcements-container"
+    );
+
+    const { data, error } = await supabaseClient
+        .from("announcements")
+        .select("title, content, published_at, created_at")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        container.innerHTML = "<p>Unable to load announcements.</p>";
+        console.error(error);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        container.innerHTML = "<p>No announcements available at the moment.</p>";
+        return;
+    }
+
+    container.innerHTML = "";
+
+    data.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "announcement-card";
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+
+        const content = document.createElement("p");
+        content.textContent = item.content;
+
+        const date = document.createElement("small");
+        date.textContent = item.published_at
+            ? new Date(item.published_at).toLocaleDateString()
+            : new Date(item.created_at).toLocaleDateString();
+
+        card.appendChild(title);
+        card.appendChild(content);
+        card.appendChild(date);
+
+        container.appendChild(card);
+
+    });
+}
+
+loadPublicAnnouncements();
+    
 loadPublicActivities();
 
     loadExecutives();
