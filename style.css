@@ -403,6 +403,72 @@ footer {
     margin-bottom: 12px;
 }
 
+/* MSG Executive Leadership Design */
+
+#executives {
+    padding: 60px 20px;
+    text-align: center;
+}
+
+#executives h2 {
+    color: #075c38;
+    margin-bottom: 15px;
+}
+
+#executives > p {
+    max-width: 750px;
+    margin: 0 auto 35px;
+    line-height: 1.8;
+}
+
+.executive-container {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(230px, 1fr));
+    gap: 25px;
+    max-width: 1100px;
+    margin: 25px auto 45px;
+}
+
+.executive-card {
+    background: #ffffff;
+    padding: 28px 20px;
+    border-radius: 12px;
+    border: 1px solid #e0e8e3;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.executive-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+}
+
+.executive-card h3 {
+    color: #075c38;
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.executive-card p {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 5px 0;
+}
+
+@media (max-width: 600px) {
+    #executives {
+        padding: 40px 15px;
+    }
+
+    .executive-container {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+}
+
 .membership-card p,
 .membership-card li {
     line-height: 1.7;
