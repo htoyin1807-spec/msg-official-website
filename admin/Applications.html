@@ -39,6 +39,76 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+    async function loadApplications() {
+
+    const container = document.getElementById("applications-container");
+
+    container.textContent = "Loading applications...";
+
+    const { data, error } = await supabaseClient
+        .from("membership_applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        container.textContent =
+            "Unable to load applications. Please log in with an authorised administrator account.";
+        return;
+    }
+
+    container.textContent = "";
+
+    if (!data || data.length === 0) {
+        container.textContent = "No membership applications found.";
+        return;
+    }
+
+    data.forEach(application => {
+
+        const card = document.createElement("div");
+
+        const name = document.createElement("h3");
+        name.textContent = application.full_name;
+
+        const intake = document.createElement("p");
+        intake.textContent = "MSG Intake Number: " + application.intake_number;
+
+        const matric = document.createElement("p");
+        matric.textContent = "Matric Number: " + application.matric_number;
+
+        const department = document.createElement("p");
+        department.textContent = "Department: " + application.department;
+
+        const level = document.createElement("p");
+        level.textContent = "Level: " + application.level;
+
+        const email = document.createElement("p");
+        email.textContent = "Email: " + application.email;
+
+        const phone = document.createElement("p");
+        phone.textContent = "Phone: " + application.phone;
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + application.status;
+
+        card.append(
+            name,
+            intake,
+            matric,
+            department,
+            level,
+            email,
+            phone,
+            status
+        );
+
+        container.appendChild(card);
+
+    });
+}
+
+loadApplications();
 </script>
     
 </body>
