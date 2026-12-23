@@ -92,23 +92,64 @@ const supabaseClient = window.supabase.createClient(
         const status = document.createElement("p");
         status.textContent = "Status: " + application.status;
 
-        card.append(
-            name,
-            intake,
-            matric,
-            department,
-            level,
-            email,
-            phone,
-            status
-        );
+        const approveButton = document.createElement("button");
+approveButton.textContent = "Approve Application";
 
-        container.appendChild(card);
+const rejectButton = document.createElement("button");
+rejectButton.textContent = "Reject Application";
+
+approveButton.addEventListener("click", function() {
+    updateApplicationStatus(application.id, "approved");
+});
+
+rejectButton.addEventListener("click", function() {
+    updateApplicationStatus(application.id, "rejected");
+});
+
+card.append(
+    name,
+    intake,
+    matric,
+    department,
+    level,
+    email,
+    phone,
+    status,
+    approveButton,
+    rejectButton
+);
+
+container.appendChild(card);
 
     });
 }
 
-loadApplications();
+async function updateApplicationStatus(applicationId, newStatus) {
+
+    const confirmed = confirm(
+        "Are you sure you want to " + newStatus + " this application?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("membership_applications")
+        .update({ status: newStatus })
+        .eq("id", applicationId);
+
+    if (error) {
+        console.error(error);
+        alert("Unable to update application status. Please check your administrator access.");
+        return;
+    }
+
+    alert("Application status updated successfully.");
+
+    loadApplications();
+    }
+    loadApplications();
 </script>
     
 </body>
