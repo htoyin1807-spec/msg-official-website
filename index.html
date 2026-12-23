@@ -356,7 +356,7 @@
 
 </section>
 
-      
+ 
 <section id="activities">
 
     <h2>Our Activities and Programmes</h2>
@@ -372,13 +372,7 @@
 
         <div class="activity-card">
             <h3>Weekly Activities</h3>
-
-            <p>
-                MSG participates in regular activities
-                organised by the Society, contributing
-                to orderliness and responsible service.
-            </p>
-
+            <p>MSG participates in regular activities organised by the Society, contributing to orderliness and responsible service.</p>
             <ul>
                 <li>Jumu'ah service support.</li>
                 <li>Support during weekly Islamic lectures.</li>
@@ -389,13 +383,7 @@
 
         <div class="activity-card">
             <h3>Annual Society Programmes</h3>
-
-            <p>
-                MSG supports major programmes organised
-                by MSSN FUTMINNA through approved
-                arrangements and assigned responsibilities.
-            </p>
-
+            <p>MSG supports major programmes organised by MSSN FUTMINNA through approved arrangements and assigned responsibilities.</p>
             <ul>
                 <li>Annual orientation programmes.</li>
                 <li>Public lectures.</li>
@@ -407,13 +395,7 @@
 
         <div class="activity-card">
             <h3>Special Assignments</h3>
-
-            <p>
-                MSG may undertake additional assignments
-                authorised by the appropriate Society
-                leadership.
-            </p>
-
+            <p>MSG may undertake additional assignments authorised by the appropriate Society leadership.</p>
             <ul>
                 <li>Approved special Society assignments.</li>
                 <li>Support during exceptional campus events.</li>
@@ -424,14 +406,7 @@
 
         <div class="activity-card">
             <h3>Training and Development</h3>
-
-            <p>
-                MSG encourages continuous development
-                through structured programmes designed
-                to improve members' discipline,
-                knowledge and sense of responsibility.
-            </p>
-
+            <p>MSG encourages continuous development through structured programmes designed to improve members' discipline, knowledge and sense of responsibility.</p>
             <ul>
                 <li>Physical fitness and personal development.</li>
                 <li>Medical awareness.</li>
@@ -440,6 +415,15 @@
             </ul>
         </div>
 
+    </div>
+
+    <div class="dynamic-activities">
+        <h2>Latest MSG Activities</h2>
+        <p>Explore recent programmes, events and activities organised or supported by MSG.</p>
+
+        <div id="public-activities-container">
+            <p>Loading latest activities...</p>
+        </div>
     </div>
 
     <h3>Our Commitment</h3>
@@ -451,7 +435,7 @@
     </p>
 
 </section>
-
+     
 <section id="gallery">
 
     <h2>MSG Gallery</h2>
@@ -715,7 +699,76 @@ if (officer.photo_url) {
     });
 }
 
-loadExecutives();
+
+async function loadPublicActivities() {
+
+    const container = document.getElementById(
+        "public-activities-container"
+    );
+
+    const { data, error } = await supabaseClient
+        .from("activities")
+        .select("title, description, event_date, location, image_url")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        container.textContent = "Unable to load activities.";
+        console.error(error);
+        return;
+    }
+
+    container.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        container.textContent = "No recent activities available.";
+        return;
+    }
+
+    data.forEach(activity => {
+
+        const card = document.createElement("div");
+        card.className = "activity-card";
+
+        const title = document.createElement("h3");
+        title.textContent = activity.title;
+
+        const description = document.createElement("p");
+        description.textContent = activity.description || "";
+
+        card.appendChild(title);
+
+        if (activity.image_url) {
+            const image = document.createElement("img");
+            image.src = activity.image_url;
+            image.alt = activity.title;
+            image.style.width = "100%";
+            image.style.maxHeight = "250px";
+            image.style.objectFit = "cover";
+            card.appendChild(image);
+        }
+
+        card.appendChild(description);
+
+        if (activity.event_date) {
+            const date = document.createElement("p");
+            date.textContent = "Date: " + activity.event_date;
+            card.appendChild(date);
+        }
+
+        if (activity.location) {
+            const location = document.createElement("p");
+            location.textContent = "Location: " + activity.location;
+            card.appendChild(location);
+        }
+
+        container.appendChild(card);
+    });
+}
+
+loadPublicActivities();
+
+    loadExecutives();
 </script>
 
 </body>
