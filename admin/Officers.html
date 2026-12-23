@@ -2,106 +2,241 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MSG Officers Management</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSG Officers Management</title>
 
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background: #f1f5f2;
-    margin: 0;
-    padding: 20px;
-    color: #24352b;
-}
-.container {
-    max-width: 900px;
-    margin: auto;
-}
-h1, h2 {
-    color: #075b35;
-}
-form, .officer-card {
-    background: white;
-    padding: 20px;
-    margin: 18px 0;
-    border-radius: 10px;
-}
-input, select, button {
-    width: 100%;
-    padding: 12px;
-    margin: 8px 0;
-    box-sizing: border-box;
-}
-button {
-    background: #075b35;
-    color: white;
-    border: 0;
-    border-radius: 5px;
-}
-.delete {
-    background: #b42318;
-}
-a {
-    color: #075b35;
-}
-</style>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            margin: 0;
+            padding: 20px;
+            color: #26352d;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 30px auto;
+        }
+
+        h1, h2 {
+            color: #075c38;
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 7px 0 15px;
+            border: 1px solid #ccd8d0;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        button {
+            border: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin: 4px;
+            font-weight: bold;
+        }
+
+        .primary {
+            background: #075c38;
+            color: white;
+        }
+
+        .edit {
+            background: #e5a000;
+            color: white;
+        }
+
+        .publish {
+            background: #087c48;
+            color: white;
+        }
+
+        .delete {
+            background: #c62828;
+            color: white;
+        }
+
+        .cancel {
+            background: #68756d;
+            color: white;
+        }
+
+        .officer {
+            background: white;
+            border: 1px solid #e0e8e3;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 9px;
+        }
+
+        .officer h3 {
+            margin-top: 0;
+            color: #075c38;
+        }
+
+        .status {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .message {
+            margin: 12px 0;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            button {
+                padding: 10px;
+                font-size: 12px;
+            }
+        }
+    </style>
 </head>
 
 <body>
+
 <div class="container">
 
-<h1>MSG Officers Management</h1>
-<p>Manage the official executive directory.</p>
+    <h1>MSG Officers Management</h1>
+    <p>Manage executive officers and their publication status.</p>
 
-<a href="dashboard.html">Back to Dashboard</a>
+    <div class="panel">
 
-<h2>Add Officer</h2>
+        <h2 id="formTitle">Add New Officer</h2>
 
-<form id="officerForm">
-    <input id="fullName" placeholder="Full name" required>
+        <form id="officerForm">
 
-    <input id="position" placeholder="Official position" required>
+            <label>Full Name</label>
+            <input id="full_name" required>
 
-    <select id="department" required>
-        <option value="">Select department</option>
-    </select>
+            <label>Official Position</label>
+            <input id="position" required>
 
-    <input id="programme" placeholder="Programme">
-    <input id="level" placeholder="Level">
-    <input id="campus" placeholder="Campus">
-    <input id="photo" type="url" placeholder="Photo URL (optional)">
+            <label>Department</label>
+            <select id="department">
+                <option value="">Select department</option>
+            </select>
 
-    <button type="submit">Add Officer</button>
-</form>
+            <label>Programme</label>
+            <input id="programme">
 
-<h2>Existing Officers</h2>
-<div id="officersList">Loading officers...</div>
+            <label>Academic Level</label>
+            <input id="level">
 
-<p id="message" role="status"></p>
+            <label>Campus</label>
+            <input id="campus">
+
+            <label>Photograph URL</label>
+            <input id="photo_url" type="url"
+                   placeholder="https://example.com/photo.jpg">
+
+            <button class="primary" type="submit"
+                    id="saveButton">
+                Add Officer
+            </button>
+
+            <button class="cancel hidden" type="button"
+                    id="cancelButton">
+                Cancel Editing
+            </button>
+
+        </form>
+
+        <div id="message" class="message"></div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Existing Officers</h2>
+
+        <div id="officersList">
+            Loading officers...
+        </div>
+
+    </div>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+
 const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
 
-const client = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
-async function checkAdmin() {
-    const { data: sessionData } = await client.auth.getSession();
+let editingOfficerId = null;
 
-    if (!sessionData.session) {
-        location.replace("index.html");
+const form = document.getElementById("officerForm");
+const message = document.getElementById("message");
+const officersList = document.getElementById("officersList");
+
+const fields = [
+    "full_name",
+    "position",
+    "department",
+    "programme",
+    "level",
+    "campus",
+    "photo_url"
+];
+
+function showMessage(text, isError = false) {
+    message.textContent = text;
+    message.style.color = isError ? "#c62828" : "#087c48";
+}
+
+async function checkAccess() {
+
+    const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        window.location.href = "index.html";
         return false;
     }
 
-    const { data: profile, error } = await client
+    const { data: profile, error } = await supabaseClient
         .from("profiles")
         .select("role")
         .eq("id", sessionData.session.user.id)
@@ -109,8 +244,12 @@ async function checkAdmin() {
 
     if (error || !profile ||
         !["super_admin", "admin"].includes(profile.role)) {
-        await client.auth.signOut();
-        location.replace("index.html");
+
+        alert("You are not authorised to access this page.");
+
+        await supabaseClient.auth.signOut();
+
+        window.location.href = "index.html";
         return false;
     }
 
@@ -118,149 +257,323 @@ async function checkAdmin() {
 }
 
 async function loadDepartments() {
-    const { data, error } = await client
+
+    const { data, error } = await supabaseClient
         .from("departments")
         .select("id, name")
         .order("name");
 
-    if (error) throw error;
-
     const select = document.getElementById("department");
 
-    data.forEach(dept => {
+    if (error) {
+        showMessage("Unable to load departments: " +
+                    error.message, true);
+        return;
+    }
+
+    data.forEach(department => {
+
         const option = document.createElement("option");
-        option.value = dept.id;
-        option.textContent = dept.name;
+
+        option.value = department.id;
+        option.textContent = department.name;
+
         select.appendChild(option);
     });
 }
 
-async function loadOfficers() {
-    const list = document.getElementById("officersList");
+function resetForm() {
 
-    const { data, error } = await client
-        .from("officers")
-        .select("id, full_name, position, programme, level, campus, is_published")
-        .order("display_order");
+    form.reset();
 
-    if (error) {
-        list.textContent = "Unable to load officers.";
+    editingOfficerId = null;
+
+    document.getElementById("formTitle").textContent =
+        "Add New Officer";
+
+    document.getElementById("saveButton").textContent =
+        "Add Officer";
+
+    document.getElementById("cancelButton")
+        .classList.add("hidden");
+
+    showMessage("");
+}
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const payload = {
+        full_name: document.getElementById("full_name").value.trim(),
+        position: document.getElementById("position").value.trim(),
+        department_id: document.getElementById("department").value || null,
+        programme: document.getElementById("programme").value.trim() || null,
+        level: document.getElementById("level").value.trim() || null,
+        campus: document.getElementById("campus").value.trim() || null,
+        photo_url: document.getElementById("photo_url").value.trim() || null
+    };
+
+    if (!payload.full_name || !payload.position) {
+        showMessage("Full name and position are required.", true);
         return;
     }
 
-    list.replaceChildren();
+    const saveButton = document.getElementById("saveButton");
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    let result;
+
+    if (editingOfficerId) {
+
+        result = await supabaseClient
+            .from("officers")
+            .update(payload)
+            .eq("id", editingOfficerId);
+
+    } else {
+
+        result = await supabaseClient
+            .from("officers")
+            .insert([payload]);
+    }
+
+    saveButton.disabled = false;
+    saveButton.textContent = editingOfficerId
+        ? "Save Changes"
+        : "Add Officer";
+
+    if (result.error) {
+        showMessage("Error: " + result.error.message, true);
+        return;
+    }
+
+    showMessage(
+        editingOfficerId
+        ? "Officer details updated successfully."
+        : "Officer added successfully."
+    );
+
+    resetForm();
+
+    await loadOfficers();
+
+});
+
+document.getElementById("cancelButton")
+    .addEventListener("click", resetForm);
+
+async function editOfficer(id) {
+
+    const { data, error } = await supabaseClient
+        .from("officers")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+        showMessage("Unable to load officer: " +
+                    error.message, true);
+        return;
+    }
+
+    editingOfficerId = id;
+
+    document.getElementById("full_name").value =
+        data.full_name || "";
+
+    document.getElementById("position").value =
+        data.position || "";
+
+    document.getElementById("department").value =
+        data.department_id || "";
+
+    document.getElementById("programme").value =
+        data.programme || "";
+
+    document.getElementById("level").value =
+        data.level || "";
+
+    document.getElementById("campus").value =
+        data.campus || "";
+
+    document.getElementById("photo_url").value =
+        data.photo_url || "";
+
+    document.getElementById("formTitle").textContent =
+        "Edit Officer";
+
+    document.getElementById("saveButton").textContent =
+        "Save Changes";
+
+    document.getElementById("cancelButton")
+        .classList.remove("hidden");
+
+    showMessage("You are editing an existing officer.");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function togglePublish(id, currentStatus) {
+
+    const action = currentStatus ? "unpublish" : "publish";
+
+    if (!confirm("Are you sure you want to " + action +
+                 " this officer?")) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("officers")
+        .update({ is_published: !currentStatus })
+        .eq("id", id);
+
+    if (error) {
+        showMessage("Error: " + error.message, true);
+        return;
+    }
+
+    await loadOfficers();
+}
+
+async function deleteOfficer(id) {
+
+    if (!confirm("Are you sure you want to permanently delete this officer?")) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("officers")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        showMessage("Error: " + error.message, true);
+        return;
+    }
+
+    if (editingOfficerId === id) {
+        resetForm();
+    }
+
+    showMessage("Officer deleted successfully.");
+
+    await loadOfficers();
+}
+
+async function loadOfficers() {
+
+    officersList.textContent = "Loading officers...";
+
+    const { data, error } = await supabaseClient
+        .from("officers")
+        .select("*, departments(name)")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        officersList.textContent =
+            "Unable to load officers: " + error.message;
+        return;
+    }
+
+    officersList.replaceChildren();
+
+    if (!data || data.length === 0) {
+        officersList.textContent = "No officers found.";
+        return;
+    }
 
     data.forEach(officer => {
+
         const card = document.createElement("div");
-        card.className = "officer-card";
+        card.className = "officer";
 
-        const heading = document.createElement("h3");
-        heading.textContent = officer.full_name;
+        const name = document.createElement("h3");
+        name.textContent = officer.full_name;
 
-        const details = document.createElement("p");
-        details.textContent =
-            officer.position + " | " +
-            (officer.programme || "Programme not supplied") +
-            " | " + (officer.level || "Level not supplied") +
-            " | " + (officer.campus || "Campus not supplied");
+        const position = document.createElement("p");
+        position.textContent = officer.position;
+
+        const department = document.createElement("p");
+        department.textContent =
+            "Department: " +
+            (officer.departments?.name || "Not assigned");
+
+        const programme = document.createElement("p");
+        programme.textContent =
+            "Programme: " + (officer.programme || "Not provided");
+
+        const level = document.createElement("p");
+        level.textContent =
+            "Level: " + (officer.level || "Not provided");
+
+        const campus = document.createElement("p");
+        campus.textContent =
+            "Campus: " + (officer.campus || "Not specified");
 
         const status = document.createElement("p");
+        status.className = "status";
         status.textContent = officer.is_published
-            ? "Published"
-            : "Not published";
+            ? "Status: Published"
+            : "Status: Unpublished";
+
+        const editButton = document.createElement("button");
+        editButton.className = "edit";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () =>
+            editOfficer(officer.id)
+        );
 
         const publishButton = document.createElement("button");
+        publishButton.className = "publish";
         publishButton.textContent = officer.is_published
             ? "Unpublish"
             : "Publish";
 
-        publishButton.onclick = async () => {
-            const { error } = await client
-                .from("officers")
-                .update({ is_published: !officer.is_published })
-                .eq("id", officer.id);
-
-            if (error) {
-                alert("Update failed: " + error.message);
-                return;
-            }
-
-            loadOfficers();
-        };
+        publishButton.addEventListener("click", () =>
+            togglePublish(officer.id, officer.is_published)
+        );
 
         const deleteButton = document.createElement("button");
         deleteButton.className = "delete";
         deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () =>
+            deleteOfficer(officer.id)
+        );
 
-        deleteButton.onclick = async () => {
-            if (!confirm("Are you sure you want to delete this officer?")) {
-                return;
-            }
+        card.append(
+            name,
+            position,
+            department,
+            programme,
+            level,
+            campus,
+            status,
+            editButton,
+            publishButton,
+            deleteButton
+        );
 
-            const { error } = await client
-                .from("officers")
-                .delete()
-                .eq("id", officer.id);
+        officersList.appendChild(card);
 
-            if (error) {
-                alert("Delete failed: " + error.message);
-                return;
-            }
-
-            loadOfficers();
-        };
-
-        card.append(heading, details, status,
-                    publishButton, deleteButton);
-
-        list.appendChild(card);
     });
 }
 
-document.getElementById("officerForm")
-.addEventListener("submit", async event => {
-    event.preventDefault();
+async function initialise() {
 
-    const message = document.getElementById("message");
+    const allowed = await checkAccess();
 
-    const officer = {
-        full_name: document.getElementById("fullName").value.trim(),
-        position: document.getElementById("position").value.trim(),
-        department_id: document.getElementById("department").value,
-        programme: document.getElementById("programme").value.trim(),
-        level: document.getElementById("level").value.trim(),
-        campus: document.getElementById("campus").value.trim(),
-        photo_url: document.getElementById("photo").value.trim() || null,
-        is_published: false
-    };
+    if (!allowed) return;
 
-    const { error } = await client
-        .from("officers")
-        .insert(officer);
+    await loadDepartments();
+    await loadOfficers();
 
-    if (error) {
-        message.textContent = "Error: " + error.message;
-        return;
-    }
-
-    message.textContent = "Officer added successfully.";
-    event.target.reset();
-    loadOfficers();
-});
-
-async function startPage() {
-    try {
-        if (!await checkAdmin()) return;
-
-        await loadDepartments();
-        await loadOfficers();
-    } catch (error) {
-        document.getElementById("message").textContent =
-            "Unable to initialise page: " + error.message;
-    }
 }
 
-startPage();
+initialise();
+
 </script>
 
 </body>
