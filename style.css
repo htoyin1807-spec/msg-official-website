@@ -1,4 +1,5 @@
 
+
 /* GENERAL SETTINGS */
 * {
     margin: 0;
@@ -472,4 +473,61 @@ footer {
 .membership-card p,
 .membership-card li {
     line-height: 1.7;
+}
+/* Latest MSG Activities */
+
+.dynamic-activities {
+    max-width: 1100px;
+    margin: 60px auto;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.dynamic-activities h2 {
+    color: #075c38;
+    margin-bottom: 15px;
+}
+
+#public-activities-container {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(250px, 1fr)
+    );
+    gap: 25px;
+    margin-top: 30px;
+}
+
+#public-activities-container .activity-card {
+    background: #fff;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #e0e8e3;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+    text-align: left;
+}
+
+#public-activities-container .activity-card h3 {
+    color: #075c38;
+    margin-bottom: 12px;
+}
+
+#public-activities-container .activity-card p {
+    color: #555;
+    line-height: 1.7;
+}
+
+#public-activities-container .activity-card img {
+    border-radius: 8px;
+    margin: 12px 0;
+}
+
+@media (max-width: 600px) {
+    .dynamic-activities {
+        padding: 25px 15px;
+    }
+
+    #public-activities-container {
+        grid-template-columns: 1fr;
+    }
 }
