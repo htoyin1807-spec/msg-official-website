@@ -580,3 +580,37 @@ footer {
     margin-top: 15px;
     color: #666;
 }
+/* Public MSG Gallery */
+#public-gallery-container {
+    margin-top: 25px;
+}
+
+.public-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.public-gallery-card {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
+
+.public-gallery-card img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    display: block;
+}
+
+.public-gallery-card h3 {
+    padding: 0 16px;
+    color: #075c38;
+}
+
+.public-gallery-card p {
+    padding: 0 16px 16px;
+    line-height: 1.6;
+}
