@@ -86,6 +86,25 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+    function validateIntakeNumber(intakeNumber, department) {
+
+    const departmentCodes = {
+        "Intelligence Department": "lightsky",
+        "Medical Department": "starsky",
+        "Combat Department": "solidsky"
+    };
+
+    const pattern =
+        /^MSG\/(lightsky|starsky|solidsky)([0-9]{3})\/([MF])([0-9]{3})$/;
+
+    const match = intakeNumber.match(pattern);
+
+    if (!match) {
+        return false;
+    }
+
+    return match[1] === departmentCodes[department];
+}
 </script>
     
 </body>
