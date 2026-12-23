@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSG Gallery Management</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f5f2;
+            margin: 0;
+            padding: 20px;
+            color: #26352d;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        header {
+            background: #075c38;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-box, .gallery-item {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,.06);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 16px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        textarea {
+            min-height: 100px;
+        }
+
+        button {
+            background: #075c38;
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 6px;
+            margin: 5px 3px;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: #b42318;
+        }
+
+        .edit-btn {
+            background: #2764a5;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 15px;
+        }
+
+        .gallery-item img, #preview {
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        #preview {
+            display: none;
+            margin: 10px 0 20px;
+        }
+
+        .status {
+            color: #075c38;
+            font-weight: bold;
+        }
+
+        #message {
+            margin: 15px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h2>MSG Gallery Management</h2>
+        <p>Upload and manage official MSG photographs.</p>
+    </header>
+
+    <div class="form-box">
+
+        <h3 id="form-heading">Add Gallery Photograph</h3>
+
+        <form id="gallery-form">
+
+            <label>Photograph Title</label>
+            <input type="text" id="title" required>
+
+            <label>Description</label>
+            <textarea id="description"></textarea>
+
+            <label>Select Photograph From Your Phone</label>
+            <input
+                type="file"
+                id="image-file"
+                accept="image/jpeg,image/png,image/webp"
+            >
+
+            <img id="preview" alt="Selected photograph preview">
+
+            <p id="file-info">
+                Supported formats: JPG, PNG and WebP.
+            </p>
+
+            <button type="submit" id="save-btn">
+                Upload Photograph
+            </button>
+
+            <button type="button" id="cancel-btn" hidden>
+                Cancel Edit
+            </button>
+
+        </form>
+
+        <div id="message"></div>
+
+    </div>
+
+    <h3>Gallery Records</h3>
+
+    <div id="gallery-container">
+        Loading gallery records...
+    </div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const BUCKET = "msg-gallery";
+
+const form = document.getElementById("gallery-form");
+const container = document.getElementById("gallery-container");
+const fileInput = document.getElementById("image-file");
+const preview = document.getElementById("preview");
+const message = document.getElementById("message");
+
+let editingId = null;
+let existingImageUrl = null;
+let previewUrl = null;
+
+function showMessage(text, isError = false) {
+    message.textContent = text;
+    message.style.color = isError ? "#b42318" : "#075c38";
+}
+
+async function checkAdmin() {
+
+    const { data: { user }, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error || !user) {
+        window.location.href = "index.html";
+        return false;
+    }
+
+    const { data: profile, error: profileError } =
+        await supabaseClient
+            .from("profiles")
+            .select("role")
+            .eq("id", user.id)
+            .single();
+
+    if (
+        profileError ||
+        !profile ||
+        !["super_admin", "admin"].includes(profile.role)
+    ) {
+        alert("You are not authorised to access this page.");
+        await supabaseClient.auth.signOut();
+        window.location.href = "index.html";
+        return false;
+    }
+
+    return true;
+}
+
+fileInput.addEventListener("change", function() {
+
+    const file = fileInput.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        showMessage("Please select a JPG, PNG or WebP image.", true);
+        fileInput.value = "";
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        showMessage("Image must not exceed 5 MB.", true);
+        fileInput.value = "";
+        return;
+    }
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+    }
+
+    previewUrl = URL.createObjectURL(file);
+    preview.src = previewUrl;
+    preview.style.display = "block";
+
+    document.getElementById("file-info").textContent =
+        "Selected: " + file.name;
+
+    showMessage("Photograph selected successfully.");
+
+});
+
+async function uploadImage(file) {
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    const filePath =
+        Date.now() + "-" +
+        crypto.randomUUID() + "." + extension;
+
+    const { error } = await supabaseClient.storage
+        .from(BUCKET)
+        .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false
+        });
+
+    if (error) throw error;
+
+    const { data } = supabaseClient.storage
+        .from(BUCKET)
+        .getPublicUrl(filePath);
+
+    return data.publicUrl;
+}
+
+async function loadGallery() {
+
+    const { data, error } = await supabaseClient
+        .from("gallery")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        container.textContent = "Unable to load gallery records.";
+        console.error(error);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        container.textContent = "No gallery photographs available.";
+        return;
+    }
+
+    container.innerHTML = "";
+
+    const grid = document.createElement("div");
+    grid.className = "gallery-grid";
+
+    data.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "gallery-item";
+
+        const image = document.createElement("img");
+        image.src = item.image_url;
+        image.alt = item.title;
+        image.loading = "lazy";
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+
+        const description = document.createElement("p");
+        description.textContent = item.description || "";
+
+        const status = document.createElement("p");
+        status.className = "status";
+        status.textContent = item.is_published
+            ? "Published"
+            : "Unpublished";
+
+        const editButton = document.createElement("button");
+        editButton.className = "edit-btn";
+        editButton.textContent = "Edit";
+        editButton.onclick = () => editGallery(item);
+
+        const publishButton = document.createElement("button");
+        publishButton.textContent = item.is_published
+            ? "Unpublish"
+            : "Publish";
+        publishButton.onclick = () => togglePublish(item);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-btn";
+        deleteButton.textContent = "Delete";
+        deleteButton.onclick = () => deleteGallery(item);
+
+        card.append(
+            image,
+            title,
+            description,
+            status,
+            editButton,
+            publishButton,
+            deleteButton
+        );
+
+        grid.appendChild(card);
+
+    });
+
+    container.appendChild(grid);
+}
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const saveButton = document.getElementById("save-btn");
+    saveButton.disabled = true;
+    showMessage("Processing photograph. Please wait...");
+
+    try {
+
+        const title = document.getElementById("title").value.trim();
+        const description =
+            document.getElementById("description").value.trim();
+
+        const file = fileInput.files[0];
+
+        if (!title) {
+            throw new Error("Please enter a photograph title.");
+        }
+
+        if (!editingId && !file) {
+            throw new Error("Please select a photograph.");
+        }
+
+        let imageUrl = existingImageUrl;
+
+        if (file) {
+            imageUrl = await uploadImage(file);
+        }
+
+        const record = {
+            title: title,
+            description: description,
+            image_url: imageUrl
+        };
+
+        let result;
+
+        if (editingId) {
+
+            result = await supabaseClient
+                .from("gallery")
+                .update(record)
+                .eq("id", editingId);
+
+        } else {
+
+            result = await supabaseClient
+                .from("gallery")
+                .insert([record]);
+
+        }
+
+        if (result.error) throw result.error;
+
+        showMessage(editingId
+            ? "Photograph updated successfully."
+            : "Photograph uploaded successfully.");
+
+        resetForm();
+        await loadGallery();
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+
+    } finally {
+
+        saveButton.disabled = false;
+
+    }
+
+});
+
+function editGallery(item) {
+
+    editingId = item.id;
+    existingImageUrl = item.image_url;
+
+    document.getElementById("title").value = item.title || "";
+    document.getElementById("description").value =
+        item.description || "";
+
+    preview.src = item.image_url;
+    preview.style.display = "block";
+
+    document.getElementById("file-info").textContent =
+        "Choose a new photograph only if you want to replace the current one.";
+
+    document.getElementById("form-heading").textContent =
+        "Edit Gallery Photograph";
+
+    document.getElementById("save-btn").textContent =
+        "Update Photograph";
+
+    document.getElementById("cancel-btn").hidden = false;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function togglePublish(item) {
+
+    const { error } = await supabaseClient
+        .from("gallery")
+        .update({ is_published: !item.is_published })
+        .eq("id", item.id);
+
+    if (error) {
+        showMessage(error.message, true);
+        return;
+    }
+
+    showMessage("Publication status updated.");
+    loadGallery();
+}
+
+async function deleteGallery(item) {
+
+    if (!confirm("Delete this gallery photograph?")) return;
+
+    const { error } = await supabaseClient
+        .from("gallery")
+        .delete()
+        .eq("id", item.id);
+
+    if (error) {
+        showMessage(error.message, true);
+        return;
+    }
+
+    showMessage("Gallery record deleted. Its stored image remains in Storage.");
+    loadGallery();
+}
+
+function resetForm() {
+
+    form.reset();
+    editingId = null;
+    existingImageUrl = null;
+
+    preview.removeAttribute("src");
+    preview.style.display = "none";
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    document.getElementById("file-info").textContent =
+        "Supported formats: JPG, PNG and WebP.";
+
+    document.getElementById("form-heading").textContent =
+        "Add Gallery Photograph";
+
+    document.getElementById("save-btn").textContent =
+        "Upload Photograph";
+
+    document.getElementById("cancel-btn").hidden = true;
+}
+
+document.getElementById("cancel-btn").addEventListener(
+    "click",
+    resetForm
+);
+
+async function initialisePage() {
+
+    const authorised = await checkAdmin();
+
+    if (authorised) {
+        await loadGallery();
+    }
+
+}
+
+initialisePage();
+
+</script>
+
+</body>
+</html>
