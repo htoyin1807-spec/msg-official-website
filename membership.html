@@ -105,6 +105,62 @@ const supabaseClient = window.supabase.createClient(
 
     return match[1] === departmentCodes[department];
 }
+    
+document.getElementById("membership-form").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const messageBox = document.getElementById("form-message");
+    const submitButton = this.querySelector('button[type="submit"]');
+
+    const fullName = document.getElementById("full_name").value.trim();
+    const matricNumber = document.getElementById("matric_number").value.trim();
+    const intakeNumber = document.getElementById("intake_number").value.trim().toUpperCase();
+    const department = document.getElementById("department").value;
+    const level = document.getElementById("level").value;
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const additionalInfo = document.getElementById("message").value.trim();
+
+    if (!validateIntakeNumber(intakeNumber, department)) {
+        messageBox.textContent =
+            "Invalid MSG intake number or department mismatch. Please check your details.";
+        return;
+    }
+
+    submitButton.disabled = true;
+    messageBox.textContent = "Submitting your application...";
+
+    const { error } = await supabaseClient
+        .from("membership_applications")
+        .insert([{
+            full_name: fullName,
+            matric_number: matricNumber,
+            intake_number: intakeNumber,
+            department: department,
+            level: level,
+            email: email,
+            phone: phone,
+            message: additionalInfo,
+            status: "pending"
+        }]);
+
+    submitButton.disabled = false;
+
+    if (error) {
+        console.error(error);
+        messageBox.textContent =
+            "Application could not be submitted. Please check your details or contact MSG administration.";
+        return;
+    }
+
+    messageBox.textContent =
+        "Your application has been submitted successfully. It is awaiting administrative verification and approval.";
+
+    document.getElementById("membership-form").reset();
+
+});
+
 </script>
     
 </body>
