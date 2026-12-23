@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSG Activities Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h2 { color: #075c38; }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 16px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        .save { background: #075c38; color: white; }
+        .edit { background: #e5a000; color: white; }
+        .delete { background: #c62828; color: white; }
+        .publish { background: #1675bd; color: white; }
+
+        .activity {
+            border: 1px solid #ddd;
+            padding: 16px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        #message { font-weight: bold; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>MSG Activities Management</h2>
+    <p>Manage official MSG programmes and activities.</p>
+
+    <form id="activityForm">
+        <label>Activity Title</label>
+        <input type="text" id="title" required>
+
+        <label>Description</label>
+        <textarea id="description" rows="4"></textarea>
+
+        <label>Event Date</label>
+        <input type="date" id="event_date">
+
+        <label>Location</label>
+        <input type="text" id="location">
+
+        <label>Image URL</label>
+        <input type="url" id="image_url">
+
+        <button type="submit" class="save" id="saveButton">
+            Add Activity
+        </button>
+
+        <button type="button" id="cancelButton" hidden>
+            Cancel Editing
+        </button>
+    </form>
+
+    <p id="message"></p>
+
+    <hr>
+
+    <h2>Existing Activities</h2>
+    <div id="activitiesList">Loading activities...</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById("activityForm");
+const message = document.getElementById("message");
+const list = document.getElementById("activitiesList");
+const saveButton = document.getElementById("saveButton");
+const cancelButton = document.getElementById("cancelButton");
+
+let editingId = null;
+
+async function checkAccess() {
+    const { data: sessionData } =
+        await supabaseClient.auth.getSession();
+
+    if (!sessionData.session) {
+        window.location.href = "index.html";
+        return false;
+    }
+
+    const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("role")
+        .eq("id", sessionData.session.user.id)
+        .single();
+
+    if (error || !["super_admin", "admin"].includes(profile?.role)) {
+        alert("You are not authorised to access this page.");
+        await supabaseClient.auth.signOut();
+        window.location.href = "index.html";
+        return false;
+    }
+
+    return true;
+}
+
+function resetForm() {
+    form.reset();
+    editingId = null;
+    saveButton.textContent = "Add Activity";
+    cancelButton.hidden = true;
+}
+
+cancelButton.addEventListener("click", resetForm);
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const activity = {
+        title: document.getElementById("title").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        event_date: document.getElementById("event_date").value || null,
+        location: document.getElementById("location").value.trim(),
+        image_url: document.getElementById("image_url").value.trim() || null
+    };
+
+    if (!activity.title) {
+        message.textContent = "Please enter an activity title.";
+        return;
+    }
+
+    let result;
+
+    if (editingId) {
+        result = await supabaseClient
+            .from("activities")
+            .update(activity)
+            .eq("id", editingId);
+    } else {
+        result = await supabaseClient
+            .from("activities")
+            .insert([activity]);
+    }
+
+    if (result.error) {
+        message.textContent = "Error: " + result.error.message;
+        return;
+    }
+
+    message.textContent = "Activity saved successfully.";
+    resetForm();
+    loadActivities();
+});
+
+async function loadActivities() {
+    const { data, error } = await supabaseClient
+        .from("activities")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        list.textContent = "Unable to load activities.";
+        return;
+    }
+
+    list.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        list.textContent = "No activities have been added yet.";
+        return;
+    }
+
+    data.forEach(activity => {
+        const card = document.createElement("div");
+        card.className = "activity";
+
+        const heading = document.createElement("h3");
+        heading.textContent = activity.title;
+
+        const description = document.createElement("p");
+        description.textContent = activity.description || "";
+
+        const date = document.createElement("p");
+        date.textContent = "Date: " + (activity.event_date || "Not specified");
+
+        const location = document.createElement("p");
+        location.textContent = "Location: " + (activity.location || "Not specified");
+
+        const status = document.createElement("p");
+        status.textContent = activity.is_published ? "Published" : "Unpublished";
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+        editButton.className = "edit";
+        editButton.onclick = () => editActivity(activity);
+
+        const publishButton = document.createElement("button");
+        publishButton.textContent = activity.is_published ? "Unpublish" : "Publish";
+        publishButton.className = "publish";
+        publishButton.onclick = () => togglePublish(activity);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete";
+        deleteButton.onclick = () => deleteActivity(activity.id);
+
+        card.append(
+            heading, description, date, location, status,
+            editButton, publishButton, deleteButton
+        );
+
+        list.appendChild(card);
+    });
+}
+
+function editActivity(activity) {
+    editingId = activity.id;
+
+    document.getElementById("title").value = activity.title || "";
+    document.getElementById("description").value = activity.description || "";
+    document.getElementById("event_date").value = activity.event_date || "";
+    document.getElementById("location").value = activity.location || "";
+    document.getElementById("image_url").value = activity.image_url || "";
+
+    saveButton.textContent = "Update Activity";
+    cancelButton.hidden = false;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function togglePublish(activity) {
+    const { error } = await supabaseClient
+        .from("activities")
+        .update({ is_published: !activity.is_published })
+        .eq("id", activity.id);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    loadActivities();
+}
+
+async function deleteActivity(id) {
+    if (!confirm("Are you sure you want to delete this activity?")) return;
+
+    const { error } = await supabaseClient
+        .from("activities")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    loadActivities();
+}
+
+async function initialise() {
+    const allowed = await checkAccess();
+
+    if (allowed) {
+        loadActivities();
+    }
+}
+
+initialise();
+</script>
+
+</body>
+</html>
