@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MSG Department Officer Workspace</title>
+
+    <link rel="stylesheet" href="../style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        .workspace {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .workspace-section {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 18px 0;
+        }
+
+        .workspace-section h2 {
+            color: #075c38;
+            margin-top: 0;
+        }
+
+        .workspace-section input,
+        .workspace-section textarea,
+        .workspace-section select {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 10px 0 18px;
+        }
+
+        .workspace-section button {
+            background: #075c38;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #status {
+            background: #f1f5f2;
+            padding: 14px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Department Officer Workspace</h1>
+    <p>Muslim Students Guard, FUT Minna</p>
+</header>
+
+<main class="workspace">
+
+    <p>
+        <a href="dashboard.html">Back to Member Dashboard</a>
+    </p>
+
+    <h2 id="departmentName">Loading Department...</h2>
+
+    <div id="status">Verifying officer access...</div>
+
+    <section class="workspace-section">
+        <h2>Create Assignment or Research Task</h2>
+        <p>This section will allow authorised departmental officers to assign work to members.</p>
+    </section>
+
+    <section class="workspace-section">
+        <h2>Manage Department Announcements</h2>
+        <p>This section will allow authorised officers to publish departmental announcements.</p>
+    </section>
+
+    <section class="workspace-section">
+        <h2>Review Member Submissions</h2>
+        <p>This section will allow authorised officers to review submitted work.</p>
+    </section>
+
+    <section class="workspace-section">
+        <h2>Manage Department Resources</h2>
+        <p>This section will allow authorised officers to manage departmental learning materials.</p>
+    </section>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+  async function verifyOfficerAccess() {
+
+    const status = document.getElementById("status");
+
+    const { data: authData, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    const { data: member, error: memberError } =
+        await supabaseClient
+            .from("members")
+            .select("id, department_id, is_active")
+            .eq("user_id", authData.user.id)
+            .maybeSingle();
+
+    if (memberError || !member || !member.is_active) {
+        status.textContent = "Active MSG membership is required.";
+        return;
+    }
+
+    const { data: officer, error: officerError } =
+        await supabaseClient
+            .from("department_officers")
+            .select("department_id")
+            .eq("user_id", authData.user.id)
+            .eq("department_id", member.department_id)
+            .maybeSingle();
+
+    if (officerError || !officer) {
+        status.textContent =
+            "Access denied. You are not an authorised officer of this department.";
+        return;
+    }
+
+    const { data: department, error: departmentError } =
+        await supabaseClient
+            .from("departments")
+            .select("name")
+            .eq("id", member.department_id)
+            .single();
+
+    if (departmentError || !department) {
+        status.textContent = "Unable to load your department.";
+        return;
+    }
+
+    document.getElementById("departmentName").textContent =
+        department.name;
+
+    status.textContent =
+        "Officer access verified successfully.";
+}
+
+verifyOfficerAccess();
+  
+</script>
+
+</body>
+</html>
