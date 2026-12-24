@@ -343,8 +343,10 @@ reviewButton.addEventListener("click", async function() {
     status.textContent =
         "Officer access verified successfully.";
         
-      await loadDepartmentMembers(member.department_id);
+    
+        await loadDepartmentMembers(member.department_id);
         await loadDepartmentSubmissions(member.department_id);
+        await loadDepartmentAnnouncements(member.department_id);
 }
    
     document.getElementById("assignmentForm")
@@ -419,7 +421,84 @@ reviewButton.addEventListener("click", async function() {
     document.getElementById("assignmentForm").reset();
 });
 
-verifyOfficerAccess();
+document.getElementById("announcementForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const status = document.getElementById("announcementStatus");
+    status.textContent = "Publishing announcement...";
+
+    const title = document
+        .getElementById("announcementTitle")
+        .value.trim();
+
+    const content = document
+        .getElementById("announcementContent")
+        .value.trim();
+
+    if (!title || !content) {
+        status.textContent = "Please complete all required fields.";
+        return;
+    }
+
+    const { data: authData, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+        status.textContent = "Please log in again.";
+        return;
+    }
+
+    const { data: officer, error: officerError } =
+    await supabaseClient
+        .from("department_officers")
+        .select("department_id")
+        .eq("user_id", authData.user.id)
+        .eq("department_id", member.department_id)
+        .maybeSingle();
+
+if (officerError || !officer) {
+    status.textContent = "You are not authorised to publish announcements.";
+    return;
+            }
+    const { error: officerError } =
+        await supabaseClient
+            .from("department_officers")
+            .select("department_id")
+            .eq("user_id", authData.user.id)
+            .eq("department_id", member.department_id)
+            .maybeSingle();
+
+    if (officerError) {
+        status.textContent = "Unable to verify officer permissions.";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("department_announcements")
+        .insert({
+            department_id: member.department_id,
+            title: title,
+            content: content,
+            created_by: authData.user.id,
+            is_published: true,
+            published_at: new Date().toISOString()
+        });
+
+    if (error) {
+        status.textContent =
+            "Unable to publish. Please check your permissions.";
+        return;
+    }
+
+    status.textContent = "Announcement published successfully.";
+
+    document.getElementById("announcementForm").reset();
+
+    await loadDepartmentAnnouncements(member.department_id);
+});
+    verifyOfficerAccess();
   
 </script>
 
