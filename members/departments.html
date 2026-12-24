@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MSG Department Workspaces</title>
+
+    <link rel="stylesheet" href="../style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        .workspace-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .department-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 22px;
+            margin: 18px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+        }
+
+        .department-card h2 {
+            color: #075c38;
+            margin-top: 0;
+        }
+
+        .workspace-button {
+            display: inline-block;
+            background: #075c38;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        #status {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>MSG Department Workspaces</h1>
+    <p>Muslim Students Guard, FUT Minna</p>
+</header>
+
+<main class="workspace-container">
+
+    <h2>Departmental Portal</h2>
+
+    <p>
+        Welcome to the MSG departmental workspace.
+        Access your department's assignments, research,
+        announcements and resources.
+    </p>
+
+    <div id="status">Checking your membership...</div>
+
+    <section id="departments"></section>
+
+    <p>
+        <a href="dashboard.html">Back to Member Dashboard</a>
+    </p>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+async function loadDepartments() {
+    const status = document.getElementById("status");
+    const container = document.getElementById("departments");
+
+    const { data: authData, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    const { data: member, error: memberError } =
+        await supabaseClient
+            .from("members")
+            .select("id, department_id, is_active")
+            .eq("user_id", authData.user.id)
+            .maybeSingle();
+
+    if (memberError || !member || !member.is_active) {
+        status.textContent = "Active MSG membership is required.";
+        return;
+    }
+
+    const { data: departments, error } =
+        await supabaseClient
+            .from("departments")
+            .select("id, name, description")
+            .order("name");
+
+    if (error) {
+        status.textContent = "Unable to load departments.";
+        return;
+    }
+
+    status.textContent = "Your department workspace is ready.";
+
+    departments.forEach(department => {
+        const card = document.createElement("div");
+        card.className = "department-card";
+
+        const heading = document.createElement("h2");
+        heading.textContent = department.name;
+
+        const description = document.createElement("p");
+        description.textContent =
+            department.description || "MSG departmental workspace.";
+
+        const link = document.createElement("a");
+        link.className = "workspace-button";
+        link.href = "department-workspace.html?id=" +
+            encodeURIComponent(department.id);
+        link.textContent = "Open Workspace";
+
+        card.append(heading, description, link);
+        container.appendChild(card);
+    });
+}
+
+loadDepartments();
+</script>
+
+</body>
+</html>
