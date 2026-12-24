@@ -162,6 +162,82 @@ async function loadDepartmentAnnouncements(departmentId) {
         container.appendChild(article);
     });
 }
+    
+async function loadMemberSubmissions(memberId) {
+
+    const container = document.getElementById("submissions");
+
+    const { data, error } = await supabaseClient
+        .from("assignment_submissions")
+        .select(`
+            id,
+            submission_text,
+            submitted_at,
+            feedback,
+            reviewed_at,
+            department_assignments (
+                title
+            )
+        `)
+        .eq("member_id", memberId)
+        .order("submitted_at", { ascending: false });
+
+    if (error) {
+        container.textContent =
+            "Unable to load your submissions.";
+        return;
+    }
+
+    container.replaceChildren();
+
+    if (!data || data.length === 0) {
+        container.textContent =
+            "You have not submitted any work yet.";
+        return;
+    }
+
+    data.forEach(submission => {
+
+        const article = document.createElement("article");
+
+        const heading = document.createElement("h3");
+        heading.textContent =
+            submission.department_assignments?.title ||
+            "Departmental Submission";
+
+        const work = document.createElement("p");
+        work.textContent = submission.submission_text;
+
+        const date = document.createElement("p");
+        date.textContent =
+            "Submitted: " +
+            new Date(submission.submitted_at).toLocaleString();
+
+        const feedback = document.createElement("p");
+        feedback.textContent =
+            "Officer feedback: " +
+            (submission.feedback || "Awaiting review.");
+
+        const reviewStatus = document.createElement("p");
+        reviewStatus.textContent = submission.reviewed_at
+            ? "Review completed."
+            : "Review pending.";
+
+        article.append(
+            heading,
+            work,
+            date,
+            feedback,
+            reviewStatus
+        );
+
+        article.style.borderBottom = "1px solid #ddd";
+        article.style.padding = "12px 0";
+
+        container.appendChild(article);
+    });
+}
+
     async function loadWorkspace() {
     const status = document.getElementById("status");
 
@@ -222,6 +298,7 @@ async function loadDepartmentAnnouncements(departmentId) {
         
         await loadDepartmentAnnouncements(departmentId);
         await loadDepartmentAssignments(departmentId, member.id);
+        await loadMemberSubmissions(member.id);
 }
 
 
