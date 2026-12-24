@@ -110,6 +110,16 @@ approveButton.textContent = "Approve Application";
 
 const rejectButton = document.createElement("button");
 rejectButton.textContent = "Reject Application";
+        const createAccountButton = document.createElement("button");
+createAccountButton.textContent = "Create Member Account";
+
+createAccountButton.disabled =
+    application.status !== "approved" ||
+    application.identity_verified !== true;
+
+createAccountButton.addEventListener("click", function() {
+    createMemberAccount(application.id);
+});
 
 approveButton.addEventListener("click", function() {
     updateApplicationStatus(application.id, "approved");
@@ -131,7 +141,8 @@ card.append(
     verification,
     verifyButton,
     approveButton,
-    rejectButton
+    rejectButton,
+    createAccountButton
 );
 
 container.appendChild(card);
@@ -166,6 +177,38 @@ async function updateApplicationStatus(applicationId, newStatus) {
         alert("Unable to verify applicant identity.");
         return;
     }
+        async function createMemberAccount(applicationId) {
+
+    const confirmed = confirm(
+        "Create a member account and send an invitation to this applicant?"
+    );
+
+    if (!confirmed) return;
+
+    const { data, error } = await supabaseClient.functions.invoke(
+        "create-member-account",
+        {
+            body: {
+                application_id: applicationId
+            }
+        }
+    );
+
+    if (error) {
+        console.error(error);
+        alert("Unable to create member account. Please check the application and administrator access.");
+        return;
+    }
+
+    if (!data || !data.success) {
+        alert(data?.error || "Member account creation failed.");
+        return;
+    }
+
+    alert("Member account created and invitation sent successfully.");
+
+    loadApplications();
+        }
 
     alert("Applicant identity verification recorded successfully.");
 
