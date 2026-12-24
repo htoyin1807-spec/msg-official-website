@@ -111,7 +111,58 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_ANON_KEY
 );
 
-async function loadWorkspace() {
+async function loadDepartmentAnnouncements(departmentId) {
+
+    const container = document.getElementById("announcements");
+
+    const { data, error } = await supabaseClient
+        .from("department_announcements")
+        .select("id, title, content, category, published_at")
+        .eq("department_id", departmentId)
+        .eq("is_published", true)
+        .order("published_at", { ascending: false });
+
+    if (error) {
+        container.textContent =
+            "Unable to load departmental announcements.";
+        return;
+    }
+
+    container.replaceChildren();
+
+    if (!data || data.length === 0) {
+        container.textContent =
+            "There are no departmental announcements yet.";
+        return;
+    }
+
+    data.forEach(announcement => {
+
+        const article = document.createElement("article");
+
+        const heading = document.createElement("h3");
+        heading.textContent = announcement.title;
+
+        const category = document.createElement("small");
+        category.textContent = "Category: " + announcement.category;
+
+        const content = document.createElement("p");
+        content.textContent = announcement.content;
+
+        const date = document.createElement("small");
+        date.textContent = announcement.published_at
+            ? new Date(announcement.published_at).toLocaleString()
+            : "Date unavailable";
+
+        article.append(heading, category, content, date);
+
+        article.style.borderBottom = "1px solid #ddd";
+        article.style.padding = "12px 0";
+
+        container.appendChild(article);
+    });
+}
+    async function loadWorkspace() {
     const status = document.getElementById("status");
 
     const params = new URLSearchParams(window.location.search);
@@ -168,6 +219,7 @@ async function loadWorkspace() {
 
     status.textContent =
         "You have access to your departmental workspace.";
+        await loadDepartmentAnnouncements(departmentId);
 }
 
 loadWorkspace();
