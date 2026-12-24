@@ -91,8 +91,11 @@
     </section>
 
     <section class="workspace-section">
-        <h2>Manage Department Resources</h2>
-        <p>This section will allow authorised officers to manage departmental learning materials.</p>
+    <h2>Review Member Submissions</h2>
+
+    <div id="submissionList">
+        Loading member submissions...
+    </div>
     </section>
 
 </main>
@@ -143,6 +146,147 @@ const supabaseClient = window.supabase.createClient(
         select.appendChild(option);
     });
   }
+    async function loadDepartmentSubmissions(departmentId) {
+
+    const container = document.getElementById("submissionList");
+
+    const { data, error } = await supabaseClient
+        .from("assignment_submissions")
+        .select(`
+    id,
+    submission_text,
+    submitted_at,
+    feedback,
+    reviewed_at,
+    members (
+        id,
+        full_name,
+        intake_number
+    ),
+    department_assignments!inner (
+        id,
+        title,
+        department_id
+    )
+`)
+        .eq("department_assignments.department_id", departmentId)
+        .order("submitted_at", { ascending: false });
+
+    if (error) {
+        container.textContent =
+            "Unable to load member submissions.";
+        return;
+    }
+
+    container.replaceChildren();
+
+    if (!data || data.length === 0) {
+        container.textContent =
+            "No submissions have been received yet.";
+        return;
+    }
+
+    data.forEach(submission => {
+
+        const article = document.createElement("article");
+
+        const heading = document.createElement("h3");
+        heading.textContent =
+            submission.department_assignments?.title ||
+            "Assignment";
+
+        const member = document.createElement("p");
+        member.textContent =
+            "Member: " +
+            (submission.members?.full_name || "Unknown") +
+            " (" +
+            (submission.members?.intake_number || "No intake number") +
+            ")";
+
+        const work = document.createElement("p");
+        work.textContent = submission.submission_text;
+
+        const date = document.createElement("p");
+        date.textContent =
+            "Submitted: " +
+            new Date(submission.submitted_at).toLocaleString();
+
+        const reviewStatus = document.createElement("p");
+        reviewStatus.textContent = submission.reviewed_at
+            ? "Reviewed"
+            : "Awaiting review";
+        const feedbackLabel = document.createElement("label");
+feedbackLabel.textContent = "Officer Feedback";
+
+const feedbackInput = document.createElement("textarea");
+feedbackInput.rows = 4;
+feedbackInput.placeholder = "Write feedback for this submission...";
+feedbackInput.value = submission.feedback || "";
+
+const reviewButton = document.createElement("button");
+reviewButton.textContent = "Save Review";
+
+reviewButton.addEventListener("click", async function() {
+
+    const feedback = feedbackInput.value.trim();
+
+    if (!feedback) {
+        alert("Please enter feedback before saving.");
+        return;
+    }
+
+    reviewButton.disabled = true;
+    reviewButton.textContent = "Saving...";
+
+    const { data: authData, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+        alert("Please log in again.");
+        reviewButton.disabled = false;
+        reviewButton.textContent = "Save Review";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("assignment_submissions")
+        .update({
+            feedback: feedback,
+            reviewed_by: authData.user.id,
+            reviewed_at: new Date().toISOString()
+        })
+        .eq("id", submission.id);
+
+    if (error) {
+        alert("Unable to save feedback. Please check your permissions.");
+        reviewButton.disabled = false;
+        reviewButton.textContent = "Save Review";
+        return;
+    }
+
+    reviewStatus.textContent = "Review completed.";
+    reviewButton.textContent = "Review Saved";
+
+    await loadDepartmentSubmissions(departmentId);
+});
+
+        article.append(
+    heading,
+    member,
+    work,
+    date,
+    reviewStatus,
+    feedbackLabel,
+    feedbackInput,
+    reviewButton
+);
+
+        article.style.borderBottom = "1px solid #ddd";
+        article.style.padding = "15px 0";
+
+        container.appendChild(article);
+    });
+             }
     async function verifyOfficerAccess() {
 
     const status = document.getElementById("status");
@@ -198,7 +342,9 @@ const supabaseClient = window.supabase.createClient(
 
     status.textContent =
         "Officer access verified successfully.";
+        
       await loadDepartmentMembers(member.department_id);
+        await loadDepartmentSubmissions(member.department_id);
 }
    
     document.getElementById("assignmentForm")
