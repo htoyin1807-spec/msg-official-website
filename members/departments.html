@@ -110,10 +110,10 @@ async function loadDepartments() {
     }
 
     const { data: departments, error } =
-        await supabaseClient
-            .from("departments")
-            .select("id, name, description")
-            .order("name");
+    await supabaseClient
+        .from("departments")
+        .select("id, name, description")
+        .eq("id", member.department_id);
 
     if (error) {
         status.textContent = "Unable to load departments.";
