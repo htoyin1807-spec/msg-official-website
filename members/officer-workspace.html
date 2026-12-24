@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,7 +49,18 @@
             cursor: pointer;
         }
 
-        #status {
+        .workspace-section button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .workspace-section article {
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+        }
+
+        #status,
+        .form-status {
             background: #f1f5f2;
             padding: 14px;
             border-radius: 8px;
@@ -75,40 +85,176 @@
 
     <div id="status">Verifying officer access...</div>
 
+    <!-- ASSIGNMENT MANAGEMENT -->
+
     <section class="workspace-section">
+
         <h2>Create Assignment or Research Task</h2>
-        <p>This section will allow authorised departmental officers to assign work to members.</p>
+
+        <form id="assignmentForm">
+
+            <label for="memberSelect">
+                Select Departmental Member
+            </label>
+
+            <select id="memberSelect" required>
+                <option value="">Loading members...</option>
+            </select>
+
+            <label for="assignmentTitle">
+                Assignment Title
+            </label>
+
+            <input
+                type="text"
+                id="assignmentTitle"
+                required
+            >
+
+            <label for="assignmentDescription">
+                Description
+            </label>
+
+            <textarea
+                id="assignmentDescription"
+                rows="5"
+                required
+            ></textarea>
+
+            <label for="assignmentType">
+                Assignment Type
+            </label>
+
+            <select id="assignmentType" required>
+                <option value="">Select type</option>
+                <option value="assignment">Assignment</option>
+                <option value="research">Research</option>
+                <option value="task">Task</option>
+            </select>
+
+            <label for="assignmentDeadline">
+                Deadline
+            </label>
+
+            <input
+                type="date"
+                id="assignmentDeadline"
+            >
+
+            <label for="assignmentStatus">
+                Status
+            </label>
+
+            <select id="assignmentStatus" required>
+                <option value="assigned">Assigned</option>
+                <option value="in_progress">In Progress</option>
+            </select>
+
+            <button type="submit">
+                Assign Work
+            </button>
+
+            <p id="assignmentStatusMessage" class="form-status"></p>
+
+        </form>
+
     </section>
 
+    <!-- DEPARTMENT ANNOUNCEMENTS -->
+
     <section class="workspace-section">
+
         <h2>Manage Department Announcements</h2>
-        <p>This section will allow authorised officers to publish departmental announcements.</p>
+
+        <form id="announcementForm">
+
+            <label for="announcementTitle">
+                Announcement Title
+            </label>
+
+            <input
+                type="text"
+                id="announcementTitle"
+                required
+            >
+
+            <label for="announcementCategory">
+                Announcement Category
+            </label>
+
+            <select id="announcementCategory" required>
+                <option value="general">General</option>
+                <option value="urgent">Urgent</option>
+                <option value="meeting">Meeting</option>
+                <option value="programme">Programme</option>
+            </select>
+
+            <label for="announcementContent">
+                Announcement Content
+            </label>
+
+            <textarea
+                id="announcementContent"
+                rows="5"
+                required
+            ></textarea>
+
+            <button type="submit">
+                Publish Announcement
+            </button>
+
+            <p id="announcementStatus" class="form-status"></p>
+
+        </form>
+
+        <h3>Existing Department Announcements</h3>
+
+        <div id="announcementList">
+            Loading announcements...
+        </div>
+
     </section>
 
+    <!-- SUBMISSION REVIEW -->
+
     <section class="workspace-section">
+
         <h2>Review Member Submissions</h2>
-        <p>This section will allow authorised officers to review submitted work.</p>
-    </section>
 
-    <section class="workspace-section">
-    <h2>Review Member Submissions</h2>
+        <div id="submissionList">
+            Loading member submissions...
+        </div>
 
-    <div id="submissionList">
-        Loading member submissions...
-    </div>
     </section>
 
 </main>
 
 <script>
-const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+// ======================================
+// SUPABASE CONFIGURATION
+// ======================================
+
+const SUPABASE_URL =
+    "https://gddthfilkpslygnljsxo.supabase.co";
+
+const SUPABASE_ANON_KEY =
+    "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY
 );
-  async function loadDepartmentMembers(departmentId) {
+
+let currentMember = null;
+let currentDepartmentId = null;
+
+
+// ======================================
+// LOAD DEPARTMENT MEMBERS
+// ======================================
+
+async function loadDepartmentMembers(departmentId) {
 
     const select = document.getElementById("memberSelect");
 
@@ -124,51 +270,66 @@ const supabaseClient = window.supabase.createClient(
     const defaultOption = document.createElement("option");
     defaultOption.value = "";
     defaultOption.textContent = "Choose a member";
+
     select.appendChild(defaultOption);
 
     if (error) {
-        select.options[0].textContent = "Unable to load members";
+        select.options[0].textContent =
+            "Unable to load members";
         return;
     }
 
     if (!data || data.length === 0) {
-        select.options[0].textContent = "No active members found";
+        select.options[0].textContent =
+            "No active members found";
         return;
     }
 
     data.forEach(member => {
+
         const option = document.createElement("option");
 
         option.value = member.id;
+
         option.textContent =
-            member.full_name + " (" + member.intake_number + ")";
+            member.full_name +
+            " (" +
+            member.intake_number +
+            ")";
 
         select.appendChild(option);
     });
-  }
-    async function loadDepartmentSubmissions(departmentId) {
+}
 
-    const container = document.getElementById("submissionList");
+
+// ======================================
+// LOAD DEPARTMENT SUBMISSIONS
+// ======================================
+
+async function loadDepartmentSubmissions(departmentId) {
+
+    const container =
+        document.getElementById("submissionList");
 
     const { data, error } = await supabaseClient
         .from("assignment_submissions")
         .select(`
-    id,
-    submission_text,
-    submitted_at,
-    feedback,
-    reviewed_at,
-    members (
-        id,
-        full_name,
-        intake_number
-    ),
-    department_assignments!inner (
-        id,
-        title,
-        department_id
-    )
-`)
+            id,
+            submission_text,
+            submitted_at,
+            feedback,
+            reviewed_at,
+            members (
+                id,
+                full_name,
+                intake_number
+            ),
+            department_assignments!inner (
+                id,
+                title,
+                department_id
+            )
+        `)
         .eq("department_assignments.department_id", departmentId)
         .order("submitted_at", { ascending: false });
 
@@ -191,11 +352,13 @@ const supabaseClient = window.supabase.createClient(
         const article = document.createElement("article");
 
         const heading = document.createElement("h3");
+
         heading.textContent =
             submission.department_assignments?.title ||
             "Assignment";
 
         const member = document.createElement("p");
+
         member.textContent =
             "Member: " +
             (submission.members?.full_name || "Unknown") +
@@ -204,90 +367,187 @@ const supabaseClient = window.supabase.createClient(
             ")";
 
         const work = document.createElement("p");
+
         work.textContent = submission.submission_text;
 
         const date = document.createElement("p");
+
         date.textContent =
             "Submitted: " +
             new Date(submission.submitted_at).toLocaleString();
 
         const reviewStatus = document.createElement("p");
+
         reviewStatus.textContent = submission.reviewed_at
             ? "Reviewed"
             : "Awaiting review";
+
         const feedbackLabel = document.createElement("label");
-feedbackLabel.textContent = "Officer Feedback";
 
-const feedbackInput = document.createElement("textarea");
-feedbackInput.rows = 4;
-feedbackInput.placeholder = "Write feedback for this submission...";
-feedbackInput.value = submission.feedback || "";
+        feedbackLabel.textContent = "Officer Feedback";
 
-const reviewButton = document.createElement("button");
-reviewButton.textContent = "Save Review";
+        const feedbackInput = document.createElement("textarea");
 
-reviewButton.addEventListener("click", async function() {
+        feedbackInput.rows = 4;
 
-    const feedback = feedbackInput.value.trim();
+        feedbackInput.placeholder =
+            "Write feedback for this submission...";
 
-    if (!feedback) {
-        alert("Please enter feedback before saving.");
-        return;
-    }
+        feedbackInput.value = submission.feedback || "";
 
-    reviewButton.disabled = true;
-    reviewButton.textContent = "Saving...";
+        const reviewButton = document.createElement("button");
 
-    const { data: authData, error: authError } =
-        await supabaseClient.auth.getUser();
-
-    if (authError || !authData.user) {
-        alert("Please log in again.");
-        reviewButton.disabled = false;
         reviewButton.textContent = "Save Review";
-        return;
-    }
 
-    const { error } = await supabaseClient
-        .from("assignment_submissions")
-        .update({
-            feedback: feedback,
-            reviewed_by: authData.user.id,
-            reviewed_at: new Date().toISOString()
-        })
-        .eq("id", submission.id);
+        reviewButton.addEventListener("click", async function() {
 
-    if (error) {
-        alert("Unable to save feedback. Please check your permissions.");
-        reviewButton.disabled = false;
-        reviewButton.textContent = "Save Review";
-        return;
-    }
+            const feedback = feedbackInput.value.trim();
 
-    reviewStatus.textContent = "Review completed.";
-    reviewButton.textContent = "Review Saved";
+            if (!feedback) {
+                alert("Please enter feedback before saving.");
+                return;
+            }
 
-    await loadDepartmentSubmissions(departmentId);
-});
+            reviewButton.disabled = true;
+            reviewButton.textContent = "Saving...";
+
+            const { data: authData, error: authError } =
+                await supabaseClient.auth.getUser();
+
+            if (authError || !authData.user) {
+
+                alert("Please log in again.");
+
+                reviewButton.disabled = false;
+                reviewButton.textContent = "Save Review";
+
+                return;
+            }
+
+            const { error } = await supabaseClient
+                .from("assignment_submissions")
+                .update({
+                    feedback: feedback,
+                    reviewed_by: authData.user.id,
+                    reviewed_at: new Date().toISOString()
+                })
+                .eq("id", submission.id);
+
+            if (error) {
+
+                alert(
+                    "Unable to save feedback. Please check your permissions."
+                );
+
+                reviewButton.disabled = false;
+                reviewButton.textContent = "Save Review";
+
+                return;
+            }
+
+            reviewStatus.textContent = "Review completed.";
+            reviewButton.textContent = "Review Saved";
+
+            await loadDepartmentSubmissions(departmentId);
+        });
 
         article.append(
-    heading,
-    member,
-    work,
-    date,
-    reviewStatus,
-    feedbackLabel,
-    feedbackInput,
-    reviewButton
-);
-
-        article.style.borderBottom = "1px solid #ddd";
-        article.style.padding = "15px 0";
+            heading,
+            member,
+            work,
+            date,
+            reviewStatus,
+            feedbackLabel,
+            feedbackInput,
+            reviewButton
+        );
 
         container.appendChild(article);
     });
-             }
-    async function verifyOfficerAccess() {
+}
+
+
+// ======================================
+// LOAD DEPARTMENT ANNOUNCEMENTS
+// ======================================
+
+async function loadDepartmentAnnouncements(departmentId) {
+
+    const container =
+        document.getElementById("announcementList");
+
+    const { data, error } = await supabaseClient
+        .from("department_announcements")
+        .select("*")
+        .eq("department_id", departmentId)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        container.textContent =
+            "Unable to load department announcements.";
+
+        return;
+    }
+
+    container.replaceChildren();
+
+    if (!data || data.length === 0) {
+
+        container.textContent =
+            "No department announcements have been published yet.";
+
+        return;
+    }
+
+    data.forEach(announcement => {
+
+        const article = document.createElement("article");
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = announcement.title;
+
+        const category = document.createElement("p");
+
+        category.textContent =
+            "Category: " + (announcement.category || "General");
+
+        const content = document.createElement("p");
+
+        content.textContent = announcement.content;
+
+        const publicationStatus = document.createElement("p");
+
+        publicationStatus.textContent =
+            announcement.is_published
+                ? "Published"
+                : "Not published";
+
+        const date = document.createElement("p");
+
+        date.textContent =
+            "Created: " +
+            new Date(announcement.created_at).toLocaleString();
+
+        article.append(
+            heading,
+            category,
+            content,
+            publicationStatus,
+            date
+        );
+
+        container.appendChild(article);
+    });
+}
+
+
+// ======================================
+// VERIFY OFFICER ACCESS
+// ======================================
+
+async function verifyOfficerAccess() {
 
     const status = document.getElementById("status");
 
@@ -295,7 +555,9 @@ reviewButton.addEventListener("click", async function() {
         await supabaseClient.auth.getUser();
 
     if (authError || !authData.user) {
+
         window.location.href = "index.html";
+
         return;
     }
 
@@ -307,7 +569,10 @@ reviewButton.addEventListener("click", async function() {
             .maybeSingle();
 
     if (memberError || !member || !member.is_active) {
-        status.textContent = "Active MSG membership is required.";
+
+        status.textContent =
+            "Active MSG membership is required.";
+
         return;
     }
 
@@ -320,8 +585,10 @@ reviewButton.addEventListener("click", async function() {
             .maybeSingle();
 
     if (officerError || !officer) {
+
         status.textContent =
             "Access denied. You are not an authorised officer of this department.";
+
         return;
     }
 
@@ -333,35 +600,60 @@ reviewButton.addEventListener("click", async function() {
             .single();
 
     if (departmentError || !department) {
-        status.textContent = "Unable to load your department.";
+
+        status.textContent =
+            "Unable to load your department.";
+
         return;
     }
+
+    currentMember = member;
+    currentDepartmentId = member.department_id;
 
     document.getElementById("departmentName").textContent =
         department.name;
 
     status.textContent =
         "Officer access verified successfully.";
-        
-    
-        await loadDepartmentMembers(member.department_id);
-        await loadDepartmentSubmissions(member.department_id);
-        await loadDepartmentAnnouncements(member.department_id);
+
+    await loadDepartmentMembers(member.department_id);
+
+    await loadDepartmentSubmissions(member.department_id);
+
+    await loadDepartmentAnnouncements(member.department_id);
 }
-   
-    document.getElementById("assignmentForm")
-    .addEventListener("submit", async function(event) {
+
+
+// ======================================
+// CREATE DEPARTMENTAL ASSIGNMENT
+// ======================================
+
+document.getElementById("assignmentForm")
+.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const status = document.getElementById("assignmentStatus");
+    const status =
+        document.getElementById("assignmentStatusMessage");
+
     status.textContent = "Assigning work...";
+
+    if (!currentMember || !currentDepartmentId) {
+
+        status.textContent =
+            "Officer access has not been verified.";
+
+        return;
+    }
 
     const { data: authData, error: authError } =
         await supabaseClient.auth.getUser();
 
     if (authError || !authData.user) {
-        status.textContent = "Please log in again.";
+
+        status.textContent =
+            "Please log in again.";
+
         return;
     }
 
@@ -380,54 +672,102 @@ reviewButton.addEventListener("click", async function() {
     const deadline =
         document.getElementById("assignmentDeadline").value;
 
+    const assignmentStatus =
+        document.getElementById("assignmentStatus").value;
+
     if (!memberId || !title || !description || !assignmentType) {
-        status.textContent = "Please complete all required fields.";
+
+        status.textContent =
+            "Please complete all required fields.";
+
         return;
     }
 
-    const { data: member, error: memberError } =
+    const { data: selectedMember, error: memberError } =
         await supabaseClient
             .from("members")
-            .select("department_id")
+            .select("id, department_id")
             .eq("id", memberId)
+            .eq("department_id", currentDepartmentId)
             .eq("is_active", true)
             .maybeSingle();
 
-    if (memberError || !member) {
-        status.textContent = "The selected member could not be verified.";
+    if (memberError || !selectedMember) {
+
+        status.textContent =
+            "The selected member could not be verified.";
+
+        return;
+    }
+
+    const { data: officer, error: officerError } =
+        await supabaseClient
+            .from("department_officers")
+            .select("department_id")
+            .eq("user_id", authData.user.id)
+            .eq("department_id", currentDepartmentId)
+            .maybeSingle();
+
+    if (officerError || !officer) {
+
+        status.textContent =
+            "You are not authorised to assign departmental work.";
+
         return;
     }
 
     const { error } = await supabaseClient
         .from("department_assignments")
         .insert({
-            department_id: member.department_id,
+            department_id: currentDepartmentId,
             member_id: memberId,
             title: title,
             description: description,
             assignment_type: assignmentType,
             assigned_by: authData.user.id,
-            due_date: deadline || null
+            due_date: deadline || null,
+            status: assignmentStatus
         });
 
     if (error) {
+
         status.textContent =
             "Unable to assign work. Please check your permissions.";
+
         return;
     }
 
-    status.textContent = "Work assigned successfully.";
+    status.textContent =
+        "Work assigned successfully.";
 
     document.getElementById("assignmentForm").reset();
+
+    document.getElementById("assignmentStatus").value = "assigned";
 });
+
+
+// ======================================
+// PUBLISH DEPARTMENTAL ANNOUNCEMENT
+// ======================================
 
 document.getElementById("announcementForm")
 .addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const status = document.getElementById("announcementStatus");
-    status.textContent = "Publishing announcement...";
+    const status =
+        document.getElementById("announcementStatus");
+
+    status.textContent =
+        "Publishing announcement...";
+
+    if (!currentMember || !currentDepartmentId) {
+
+        status.textContent =
+            "Officer access has not been verified.";
+
+        return;
+    }
 
     const title = document
         .getElementById("announcementTitle")
@@ -437,8 +777,14 @@ document.getElementById("announcementForm")
         .getElementById("announcementContent")
         .value.trim();
 
-    if (!title || !content) {
-        status.textContent = "Please complete all required fields.";
+    const category =
+        document.getElementById("announcementCategory").value;
+
+    if (!title || !content || !category) {
+
+        status.textContent =
+            "Please complete all required fields.";
+
         return;
     }
 
@@ -446,61 +792,66 @@ document.getElementById("announcementForm")
         await supabaseClient.auth.getUser();
 
     if (authError || !authData.user) {
-        status.textContent = "Please log in again.";
+
+        status.textContent =
+            "Please log in again.";
+
         return;
     }
 
     const { data: officer, error: officerError } =
-    await supabaseClient
-        .from("department_officers")
-        .select("department_id")
-        .eq("user_id", authData.user.id)
-        .eq("department_id", member.department_id)
-        .maybeSingle();
-
-if (officerError || !officer) {
-    status.textContent = "You are not authorised to publish announcements.";
-    return;
-            }
-    const { error: officerError } =
         await supabaseClient
             .from("department_officers")
             .select("department_id")
             .eq("user_id", authData.user.id)
-            .eq("department_id", member.department_id)
+            .eq("department_id", currentDepartmentId)
             .maybeSingle();
 
-    if (officerError) {
-        status.textContent = "Unable to verify officer permissions.";
+    if (officerError || !officer) {
+
+        status.textContent =
+            "You are not authorised to publish announcements.";
+
         return;
     }
 
     const { error } = await supabaseClient
         .from("department_announcements")
         .insert({
-            department_id: member.department_id,
+            department_id: currentDepartmentId,
             title: title,
             content: content,
+            category: category,
             created_by: authData.user.id,
             is_published: true,
             published_at: new Date().toISOString()
         });
 
     if (error) {
+
         status.textContent =
             "Unable to publish. Please check your permissions.";
+
         return;
     }
 
-    status.textContent = "Announcement published successfully.";
+    status.textContent =
+        "Announcement published successfully.";
 
     document.getElementById("announcementForm").reset();
 
-    await loadDepartmentAnnouncements(member.department_id);
+    await loadDepartmentAnnouncements(currentDepartmentId);
 });
-    verifyOfficerAccess();
-  
+
+
+// ======================================
+// START WORKSPACE
+// ======================================
+
+verifyOfficerAccess();
+
 </script>
 
 </body>
 </html>
+
