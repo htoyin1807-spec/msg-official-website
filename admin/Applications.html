@@ -91,6 +91,19 @@ const supabaseClient = window.supabase.createClient(
 
         const status = document.createElement("p");
         status.textContent = "Status: " + application.status;
+        const verification = document.createElement("p");
+verification.textContent =
+    "Identity Verification: " +
+    (application.identity_verified ? "Verified" : "Not Verified");
+
+const verifyButton = document.createElement("button");
+verifyButton.textContent = "Confirm Identity Verification";
+
+verifyButton.disabled = application.identity_verified === true;
+
+verifyButton.addEventListener("click", function() {
+    updateIdentityVerification(application.id);
+});
 
         const approveButton = document.createElement("button");
 approveButton.textContent = "Approve Application";
@@ -115,6 +128,8 @@ card.append(
     email,
     phone,
     status,
+    verification,
+    verifyButton,
     approveButton,
     rejectButton
 );
@@ -132,6 +147,29 @@ async function updateApplicationStatus(applicationId, newStatus) {
 
     if (!confirmed) {
         return;
+    }
+    async function updateIdentityVerification(applicationId) {
+
+    const confirmed = confirm(
+        "Have you independently verified this applicant's matriculation number and MSG intake number?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+        .from("membership_applications")
+        .update({ identity_verified: true })
+        .eq("id", applicationId);
+
+    if (error) {
+        console.error(error);
+        alert("Unable to verify applicant identity.");
+        return;
+    }
+
+    alert("Applicant identity verification recorded successfully.");
+
+    loadApplications();
     }
 
     const { error } = await supabaseClient
