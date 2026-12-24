@@ -237,6 +237,54 @@ async function loadMemberSubmissions(memberId) {
         container.appendChild(article);
     });
 }
+    async function loadDepartmentResources(departmentId) {
+
+    const container = document.getElementById("resources");
+
+    const { data, error } = await supabaseClient
+        .from("member_resources")
+        .select("id, title, description, file_type, created_at")
+        .eq("is_published", true)
+        .or(`department_id.is.null,department_id.eq.${departmentId}`)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        container.textContent =
+            "Unable to load departmental resources.";
+        return;
+    }
+
+    container.replaceChildren();
+
+    if (!data || data.length === 0) {
+        container.textContent =
+            "No resources are currently available.";
+        return;
+    }
+
+    data.forEach(resource => {
+
+        const article = document.createElement("article");
+
+        const heading = document.createElement("h3");
+        heading.textContent = resource.title;
+
+        const description = document.createElement("p");
+        description.textContent =
+            resource.description || "No description provided.";
+
+        const type = document.createElement("small");
+        type.textContent =
+            "File type: " + (resource.file_type || "Not specified");
+
+        article.append(heading, description, type);
+
+        article.style.borderBottom = "1px solid #ddd";
+        article.style.padding = "12px 0";
+
+        container.appendChild(article);
+    });
+    }
 
     async function loadWorkspace() {
     const status = document.getElementById("status");
@@ -299,6 +347,7 @@ async function loadMemberSubmissions(memberId) {
         await loadDepartmentAnnouncements(departmentId);
         await loadDepartmentAssignments(departmentId, member.id);
         await loadMemberSubmissions(member.id);
+        await loadDepartmentResources(departmentId);
 }
 
 
