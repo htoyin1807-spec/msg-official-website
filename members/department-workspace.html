@@ -219,10 +219,83 @@ async function loadDepartmentAnnouncements(departmentId) {
 
     status.textContent =
         "You have access to your departmental workspace.";
+        
         await loadDepartmentAnnouncements(departmentId);
+        await loadDepartmentAssignments(departmentId, member.id);
 }
 
-loadWorkspace();
+
+async function loadDepartmentAssignments(departmentId, memberId) {
+
+    const container = document.getElementById("assignments");
+
+    const { data, error } = await supabaseClient
+        .from("department_assignments")
+        .select(`
+            id,
+            title,
+            description,
+            assignment_type,
+            due_date,
+            status
+        `)
+        .eq("department_id", departmentId)
+        .eq("member_id", memberId)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        container.textContent =
+            "Unable to load your assignments.";
+        return;
+    }
+
+    container.replaceChildren();
+
+    if (!data || data.length === 0) {
+        container.textContent =
+            "You currently have no assigned tasks or research work.";
+        return;
+    }
+
+    data.forEach(assignment => {
+
+        const article = document.createElement("article");
+
+        const heading = document.createElement("h3");
+        heading.textContent = assignment.title;
+
+        const description = document.createElement("p");
+        description.textContent = assignment.description;
+
+        const type = document.createElement("p");
+        type.textContent =
+            "Type: " + assignment.assignment_type;
+
+        const dueDate = document.createElement("p");
+        dueDate.textContent = assignment.due_date
+            ? "Due: " + new Date(assignment.due_date).toLocaleString()
+            : "No deadline specified";
+
+        const status = document.createElement("p");
+        status.textContent =
+            "Status: " + assignment.status.replace("_", " ");
+
+        article.append(
+            heading,
+            description,
+            type,
+            dueDate,
+            status
+        );
+
+        article.style.borderBottom = "1px solid #ddd";
+        article.style.padding = "12px 0";
+
+        container.appendChild(article);
+    });
+}
+
+    loadWorkspace();
 </script>
 
 </body>
