@@ -81,6 +81,39 @@
             Your departmental assignments will appear here.
         </div>
     </section>
+   
+    <section class="workspace-section">
+    <h2>Submit Assignment or Research Work</h2>
+
+    <form id="submissionForm">
+
+        <label for="assignmentSelect">
+            Select Assignment
+        </label>
+
+        <select id="assignmentSelect" required>
+            <option value="">Choose an assignment</option>
+        </select>
+
+        <label for="submissionText">
+            Your Submission
+        </label>
+
+        <textarea
+            id="submissionText"
+            rows="7"
+            placeholder="Write your submission here..."
+            required
+        ></textarea>
+
+        <button type="submit">
+            Submit Work
+        </button>
+
+        <p id="submissionStatus"></p>
+
+    </form>
+    </section>
 
     <section class="workspace-section">
         <h2>My Submissions</h2>
@@ -187,6 +220,63 @@ async function loadMemberSubmissions(memberId) {
             "Unable to load your submissions.";
         return;
     }
+    async function submitAssignment(event) {
+
+    event.preventDefault();
+
+    const status = document.getElementById("submissionStatus");
+    const assignmentId =
+        document.getElementById("assignmentSelect").value;
+    const submissionText =
+        document.getElementById("submissionText").value.trim();
+
+    if (!assignmentId || !submissionText) {
+        status.textContent = "Please select an assignment and enter your work.";
+        return;
+    }
+
+    status.textContent = "Submitting your work...";
+
+    const { data: authData, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+        status.textContent = "Please log in again.";
+        return;
+    }
+
+    const { data: member, error: memberError } =
+        await supabaseClient
+            .from("members")
+            .select("id")
+            .eq("user_id", authData.user.id)
+            .eq("is_active", true)
+            .maybeSingle();
+
+    if (memberError || !member) {
+        status.textContent = "Active membership could not be verified.";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("assignment_submissions")
+        .insert({
+            assignment_id: assignmentId,
+            member_id: member.id,
+            submission_text: submissionText
+        });
+
+    if (error) {
+        status.textContent = "Submission failed. Please try again.";
+        return;
+    }
+
+    status.textContent = "Your work has been submitted successfully.";
+
+    document.getElementById("submissionText").value = "";
+
+    await loadMemberSubmissions(member.id);
+    }
 
     container.replaceChildren();
 
@@ -261,6 +351,31 @@ async function loadMemberSubmissions(memberId) {
             "No resources are currently available.";
         return;
     }
+        const assignmentSelect =
+    document.getElementById("assignmentSelect");
+
+assignmentSelect.replaceChildren();
+
+const defaultOption = document.createElement("option");
+defaultOption.value = "";
+defaultOption.textContent = "Choose an assignment";
+assignmentSelect.appendChild(defaultOption);
+
+data.forEach(assignment => {
+
+    if (
+        assignment.status === "completed" ||
+        assignment.status === "reviewed"
+    ) {
+        return;
+    }
+
+    const option = document.createElement("option");
+    option.value = assignment.id;
+    option.textContent = assignment.title;
+
+    assignmentSelect.appendChild(option);
+});
 
     data.forEach(resource => {
 
@@ -421,6 +536,9 @@ async function loadDepartmentAssignments(departmentId, memberId) {
     });
 }
 
+    document.getElementById("submissionForm")
+    .addEventListener("submit", submitAssignment);
+  
     loadWorkspace();
 </script>
 
