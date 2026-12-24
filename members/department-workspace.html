@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MSG Department Workspace</title>
+
+    <link rel="stylesheet" href="../style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        .workspace {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .workspace-section {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 18px 0;
+        }
+
+        .workspace-section h2 {
+            color: #075c38;
+            margin-top: 0;
+        }
+
+        .workspace-section p {
+            line-height: 1.7;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin: 15px 0;
+            color: #075c38;
+            font-weight: bold;
+        }
+
+        #status {
+            background: #f1f5f2;
+            padding: 14px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>MSG Department Workspace</h1>
+    <p>Muslim Students Guard, FUT Minna</p>
+</header>
+
+<main class="workspace">
+
+    <a class="back-link" href="departments.html">
+        ← Back to Departments
+    </a>
+
+    <h2 id="departmentName">Loading Department...</h2>
+
+    <p id="departmentDescription"></p>
+
+    <div id="status">Checking your membership...</div>
+
+    <section class="workspace-section">
+        <h2>Department Announcements</h2>
+        <div id="announcements">
+            Loading announcements...
+        </div>
+    </section>
+
+    <section class="workspace-section">
+        <h2>Assignments and Research</h2>
+        <div id="assignments">
+            Your departmental assignments will appear here.
+        </div>
+    </section>
+
+    <section class="workspace-section">
+        <h2>My Submissions</h2>
+        <div id="submissions">
+            Your submitted work will appear here.
+        </div>
+    </section>
+
+    <section class="workspace-section">
+        <h2>Department Resources</h2>
+        <div id="resources">
+            Departmental learning materials and documents will appear here.
+        </div>
+    </section>
+
+    <p>
+        <a href="dashboard.html">Back to Member Dashboard</a>
+    </p>
+
+</main>
+
+<script>
+const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+async function loadWorkspace() {
+    const status = document.getElementById("status");
+
+    const params = new URLSearchParams(window.location.search);
+    const departmentId = params.get("id");
+
+    if (!departmentId) {
+        status.textContent = "No department was selected.";
+        return;
+    }
+
+    const { data: authData, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    const { data: member, error: memberError } =
+        await supabaseClient
+            .from("members")
+            .select("id, department_id, is_active")
+            .eq("user_id", authData.user.id)
+            .maybeSingle();
+
+    if (memberError || !member || !member.is_active) {
+        status.textContent = "Active MSG membership is required.";
+        return;
+    }
+
+    if (member.department_id !== departmentId) {
+        status.textContent =
+            "This workspace is restricted to members of its department.";
+        return;
+    }
+
+    const { data: department, error } =
+        await supabaseClient
+            .from("departments")
+            .select("id, name, description")
+            .eq("id", departmentId)
+            .single();
+
+    if (error || !department) {
+        status.textContent = "Unable to load this department.";
+        return;
+    }
+
+    document.getElementById("departmentName").textContent =
+        department.name;
+
+    document.getElementById("departmentDescription").textContent =
+        department.description || "";
+
+    status.textContent =
+        "You have access to your departmental workspace.";
+}
+
+loadWorkspace();
+</script>
+
+</body>
+</html>
