@@ -105,7 +105,45 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY
 );
-  async function verifyOfficerAccess() {
+  async function loadDepartmentMembers(departmentId) {
+
+    const select = document.getElementById("memberSelect");
+
+    const { data, error } = await supabaseClient
+        .from("members")
+        .select("id, full_name, intake_number")
+        .eq("department_id", departmentId)
+        .eq("is_active", true)
+        .order("full_name");
+
+    select.replaceChildren();
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "Choose a member";
+    select.appendChild(defaultOption);
+
+    if (error) {
+        select.options[0].textContent = "Unable to load members";
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        select.options[0].textContent = "No active members found";
+        return;
+    }
+
+    data.forEach(member => {
+        const option = document.createElement("option");
+
+        option.value = member.id;
+        option.textContent =
+            member.full_name + " (" + member.intake_number + ")";
+
+        select.appendChild(option);
+    });
+  }
+    async function verifyOfficerAccess() {
 
     const status = document.getElementById("status");
 
@@ -160,7 +198,80 @@ const supabaseClient = window.supabase.createClient(
 
     status.textContent =
         "Officer access verified successfully.";
+      await loadDepartmentMembers(member.department_id);
 }
+   
+    document.getElementById("assignmentForm")
+    .addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const status = document.getElementById("assignmentStatus");
+    status.textContent = "Assigning work...";
+
+    const { data: authData, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+        status.textContent = "Please log in again.";
+        return;
+    }
+
+    const memberId =
+        document.getElementById("memberSelect").value;
+
+    const title =
+        document.getElementById("assignmentTitle").value.trim();
+
+    const description =
+        document.getElementById("assignmentDescription").value.trim();
+
+    const assignmentType =
+        document.getElementById("assignmentType").value;
+
+    const deadline =
+        document.getElementById("assignmentDeadline").value;
+
+    if (!memberId || !title || !description || !assignmentType) {
+        status.textContent = "Please complete all required fields.";
+        return;
+    }
+
+    const { data: member, error: memberError } =
+        await supabaseClient
+            .from("members")
+            .select("department_id")
+            .eq("id", memberId)
+            .eq("is_active", true)
+            .maybeSingle();
+
+    if (memberError || !member) {
+        status.textContent = "The selected member could not be verified.";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("department_assignments")
+        .insert({
+            department_id: member.department_id,
+            member_id: memberId,
+            title: title,
+            description: description,
+            assignment_type: assignmentType,
+            assigned_by: authData.user.id,
+            due_date: deadline || null
+        });
+
+    if (error) {
+        status.textContent =
+            "Unable to assign work. Please check your permissions.";
+        return;
+    }
+
+    status.textContent = "Work assigned successfully.";
+
+    document.getElementById("assignmentForm").reset();
+});
 
 verifyOfficerAccess();
   
