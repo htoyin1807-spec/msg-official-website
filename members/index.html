@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#052f24">
+<meta name="description" content="Official Muslim Students Guard Members Portal, Federal University of Technology Minna.">
 <title>MSG Members Portal | FUT Minna</title>
-<meta name="theme-color" content="#063d2e">
-<meta name="description" content="Official MSG FUT Minna Members Portal. Secure access for approved members.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,268 +14,524 @@
 
 <style>
 :root {
-    --green:#063d2e;
-    --deep-green:#03291f;
-    --gold:#d6ad55;
-    --cream:#f7f5ed;
+    --green:#073d2e;
+    --deep:#03291f;
+    --dark:#021d16;
+    --gold:#d9b56d;
+    --gold-light:#f0dfb7;
+    --cream:#f6f7f1;
     --white:#fff;
-    --muted:#6b7b74;
+    --muted:#718078;
+    --border:#e5ebe5;
     --red:#b42318;
+    --shadow:0 25px 75px rgba(3,41,31,.13);
 }
-* { margin:0; padding:0; box-sizing:border-box; }
-[hidden] { display:none !important; }
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+[hidden] {
+    display:none!important;
+}
 
 body {
     min-height:100vh;
     font-family:"DM Sans",sans-serif;
-    background:var(--cream);
-    color:#18372d;
+    background:
+        radial-gradient(circle at 5% 20%,rgba(217,181,109,.10),transparent 28%),
+        radial-gradient(circle at 95% 75%,rgba(7,61,46,.08),transparent 28%),
+        var(--cream);
+    color:#17382c;
     display:flex;
     flex-direction:column;
+    overflow-x:hidden;
 }
+
 .top-line {
-    height:6px;
-    background:linear-gradient(90deg,var(--deep-green),var(--gold),var(--green));
+    height:5px;
+    background:linear-gradient(90deg,#03291f,#d9b56d,#073d2e,#d9b56d);
 }
+
 header {
-    background:
-        radial-gradient(circle at 85% 15%,rgba(214,173,85,.17),transparent 30%),
-        linear-gradient(135deg,var(--deep-green),var(--green));
-    color:white;
-    padding:35px 20px 65px;
+    position:relative;
+    overflow:hidden;
+    padding:43px 20px 88px;
     text-align:center;
+    color:white;
+    background:
+        radial-gradient(circle at 15% 20%,rgba(217,181,109,.15),transparent 28%),
+        radial-gradient(circle at 90% 80%,rgba(255,255,255,.06),transparent 30%),
+        linear-gradient(135deg,#021e17,#07513a 58%,#03291f);
 }
-.brand { position:relative; }
+
+header::before,
+header::after {
+    content:"";
+    position:absolute;
+    width:240px;
+    height:240px;
+    border:1px solid rgba(217,181,109,.15);
+    border-radius:50%;
+    pointer-events:none;
+}
+
+header::before {
+    left:-120px;
+    top:-120px;
+}
+
+header::after {
+    right:-120px;
+    bottom:-150px;
+    width:300px;
+    height:300px;
+}
+
+.brand {
+    position:relative;
+    z-index:1;
+}
+
 .logo-frame {
-    width:112px;
-    height:112px;
-    margin:0 auto 17px;
+    width:120px;
+    height:120px;
+    margin:0 auto 20px;
     padding:7px;
     background:white;
-    border:3px solid var(--gold);
-    border-radius:22px;
-    box-shadow:0 12px 35px rgba(0,0,0,.25);
+    border:2px solid var(--gold);
+    border-radius:25px;
+    box-shadow:0 15px 40px rgba(0,0,0,.28);
+    animation:appear .8s ease both;
 }
+
 .logo-frame img {
     width:100%;
     height:100%;
     object-fit:contain;
-    border-radius:13px;
+    border-radius:17px;
 }
+
 .brand h1 {
     font-family:"Playfair Display",serif;
-    font-size:clamp(27px,5vw,39px);
+    font-size:clamp(29px,5vw,43px);
+    letter-spacing:-.7px;
     margin-bottom:8px;
 }
-.brand p { color:#e4eee8; font-size:14px; line-height:1.7; }
-.slogan {
-    color:var(--gold)!important;
-    font-weight:700;
-    letter-spacing:1.5px;
-    margin-top:7px;
+
+.brand p {
+    color:#dceae2;
+    font-size:14px;
+    line-height:1.8;
 }
-.portal-label {
-    display:inline-block;
-    margin-top:20px;
-    padding:8px 17px;
-    border:1px solid rgba(214,173,85,.6);
-    border-radius:30px;
-    color:#f4d994;
-    font-size:11px;
+
+.slogan {
+    color:var(--gold-light)!important;
     font-weight:800;
     letter-spacing:2px;
+    margin-top:9px;
 }
+
+.portal-label {
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    margin-top:22px;
+    padding:10px 19px;
+    border:1px solid rgba(217,181,109,.5);
+    border-radius:50px;
+    color:var(--gold-light);
+    background:rgba(255,255,255,.06);
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:2px;
+    backdrop-filter:blur(10px);
+}
+
+.portal-label::before {
+    content:"";
+    width:7px;
+    height:7px;
+    background:#75d6a4;
+    border-radius:50%;
+    box-shadow:0 0 12px #75d6a4;
+}
+
 main {
     width:100%;
-    max-width:1050px;
-    margin:-35px auto 50px;
-    padding:0 18px;
+    max-width:1100px;
+    margin:-45px auto 55px;
+    padding:0 20px;
     position:relative;
     z-index:2;
     flex:1;
 }
+
 .login-layout {
     display:grid;
-    grid-template-columns:1fr 1fr;
+    grid-template-columns:1fr 1.05fr;
     background:white;
-    border-radius:22px;
+    border:1px solid rgba(7,61,46,.07);
+    border-radius:25px;
     overflow:hidden;
-    box-shadow:0 18px 55px rgba(4,48,35,.12);
-    border:1px solid #e8e9df;
+    box-shadow:var(--shadow);
+    animation:appear .7s ease both;
 }
+
 .welcome-panel {
-    background:
-        radial-gradient(circle at 10% 90%,rgba(214,173,85,.14),transparent 35%),
-        linear-gradient(145deg,#084b37,#03291f);
-    color:white;
-    padding:55px 38px;
+    position:relative;
+    overflow:hidden;
+    padding:58px 42px;
     display:flex;
     flex-direction:column;
     justify-content:center;
+    color:white;
+    background:
+        radial-gradient(circle at 10% 90%,rgba(217,181,109,.16),transparent 35%),
+        linear-gradient(145deg,#07513a,#03291f);
 }
+
+.welcome-panel::after {
+    content:"";
+    position:absolute;
+    width:260px;
+    height:260px;
+    border:1px solid rgba(217,181,109,.14);
+    border-radius:50%;
+    right:-135px;
+    bottom:-130px;
+    box-shadow:0 0 0 30px rgba(217,181,109,.025),
+               0 0 0 60px rgba(217,181,109,.02);
+}
+
 .eyebrow {
     color:var(--gold);
-    font-size:11px;
+    font-size:10px;
     font-weight:800;
-    letter-spacing:2px;
-    margin-bottom:17px;
+    letter-spacing:2.5px;
+    margin-bottom:19px;
 }
+
 .welcome-panel h2 {
     font-family:"Playfair Display",serif;
-    font-size:clamp(27px,4vw,38px);
+    font-size:clamp(29px,4vw,42px);
     line-height:1.2;
-    margin-bottom:18px;
+    margin-bottom:20px;
 }
+
 .welcome-panel p {
-    color:#d8e6de;
-    font-size:14px;
-    line-height:1.9;
+    color:#dce9e1;
+    font-size:13px;
+    line-height:2;
 }
+
 .welcome-divider {
-    width:55px;
+    width:58px;
     height:3px;
     background:var(--gold);
-    margin:27px 0;
     border-radius:5px;
+    margin:29px 0;
 }
-.welcome-note { font-size:12px!important; color:#f0d99f!important; }
-.form-panel { padding:48px 38px; }
-.form-heading { margin-bottom:28px; }
+
+.welcome-note {
+    color:var(--gold-light)!important;
+    font-size:12px!important;
+}
+
+.feature-list {
+    list-style:none;
+    margin-top:28px;
+    display:grid;
+    gap:15px;
+}
+
+.feature-list li {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#e8f1eb;
+    font-size:12px;
+}
+
+.feature-icon {
+    display:grid;
+    place-items:center;
+    flex-shrink:0;
+    width:28px;
+    height:28px;
+    border-radius:9px;
+    background:rgba(217,181,109,.15);
+    color:var(--gold-light);
+    font-size:14px;
+}
+
+.form-panel {
+    padding:53px 43px;
+}
+
+.form-heading {
+    margin-bottom:30px;
+}
+
 .form-heading span {
-    color:#a17a2f;
-    font-size:11px;
+    color:#a47d38;
+    font-size:10px;
     font-weight:800;
-    letter-spacing:2px;
+    letter-spacing:2.3px;
 }
+
 .form-heading h2 {
     font-family:"Playfair Display",serif;
-    font-size:30px;
     color:var(--green);
-    margin:9px 0;
+    font-size:34px;
+    margin:10px 0 9px;
 }
+
 .form-heading p {
     color:var(--muted);
     font-size:13px;
-    line-height:1.7;
+    line-height:1.8;
 }
-.form-group { margin-bottom:21px; }
+
+.form-group {
+    margin-bottom:21px;
+}
+
 label {
     display:block;
-    font-size:13px;
-    font-weight:700;
     margin-bottom:9px;
-    color:#254b3d;
+    color:#294a3c;
+    font-size:12px;
+    font-weight:800;
 }
-.input-wrap { position:relative; }
+
+.input-wrap {
+    position:relative;
+}
+
 input {
     width:100%;
-    padding:15px 16px;
-    border:1px solid #dce4de;
-    border-radius:10px;
-    background:#fbfcfa;
-    color:#18372d;
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#fafcf9;
+    color:#17382c;
     font-family:inherit;
-    font-size:14px;
+    font-size:13px;
     outline:none;
+    transition:.25s ease;
 }
+
+input::placeholder {
+    color:#a3afa8;
+}
+
 input:focus {
-    border-color:var(--green);
+    border-color:#39765d;
     background:white;
-    box-shadow:0 0 0 3px rgba(6,61,46,.09);
+    box-shadow:0 0 0 4px rgba(7,61,46,.07);
 }
-.password-input { padding-right:68px; }
+
+.password-input {
+    padding-right:72px;
+}
+
 .password-toggle {
     position:absolute;
     right:13px;
     top:50%;
     transform:translateY(-50%);
-    border:none;
+    border:0;
     background:transparent;
-    color:var(--green);
+    color:#08734a;
     font-family:inherit;
-    font-size:12px;
-    font-weight:700;
+    font-size:11px;
+    font-weight:800;
     cursor:pointer;
-    padding:5px;
+    padding:7px;
 }
+
 .sign-in-button {
     width:100%;
-    border:none;
-    border-radius:10px;
-    padding:16px;
-    margin-top:8px;
-    background:linear-gradient(120deg,#07543c,#063526);
+    border:0;
+    border-radius:12px;
+    padding:17px;
+    margin-top:9px;
     color:white;
+    background:linear-gradient(115deg,#087049,#043b2b);
     font-family:inherit;
-    font-size:14px;
+    font-size:13px;
     font-weight:800;
-    letter-spacing:.5px;
+    letter-spacing:.4px;
     cursor:pointer;
-    box-shadow:0 8px 20px rgba(6,61,46,.18);
+    box-shadow:0 10px 23px rgba(7,61,46,.17);
+    transition:transform .2s,box-shadow .2s,opacity .2s;
 }
-.sign-in-button:hover { opacity:.92; }
-.sign-in-button:disabled { opacity:.6; cursor:not-allowed; }
+
+.sign-in-button:hover {
+    transform:translateY(-2px);
+    box-shadow:0 14px 28px rgba(7,61,46,.22);
+}
+
+.sign-in-button:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+    transform:none;
+}
+
+.text-link {
+    display:block;
+    text-align:right;
+    margin-top:-8px;
+    margin-bottom:20px;
+    color:#08734a;
+    font-size:12px;
+    font-weight:800;
+    text-decoration:none;
+}
+
+.text-link:hover,
+.back-link:hover {
+    color:#a47d38;
+}
 
 .form-message {
     min-height:22px;
     margin-top:17px;
-    font-size:13px;
-    line-height:1.6;
+    font-size:12px;
+    line-height:1.7;
     text-align:center;
+    overflow-wrap:anywhere;
 }
+
 .back-link {
     display:block;
     text-align:center;
     margin-top:25px;
     color:var(--green);
-    font-size:13px;
-    font-weight:700;
-    text-decoration:none;
-}
-.back-link:hover { color:#a17a2f; }
-.text-link {
-    display:block;
-    text-align:right;
-    margin-top:-9px;
-    margin-bottom:19px;
-    color:#087443;
     font-size:12px;
-    font-weight:700;
+    font-weight:800;
     text-decoration:none;
 }
-.text-link:hover { text-decoration:underline; }
+
 .password-hint {
     color:var(--muted);
     font-size:11px;
-    line-height:1.6;
+    line-height:1.7;
     margin-top:8px;
 }
-footer {
+
+.security-note {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    margin-top:25px;
+    padding:12px;
+    border:1px solid #e9eee9;
+    border-radius:11px;
+    background:#f8faf7;
+    color:#74837a;
+    font-size:10px;
     text-align:center;
-    padding:24px 15px;
-    background:#03291f;
-    color:#d7e3dc;
-    font-size:12px;
-    line-height:1.8;
 }
-footer strong { color:var(--gold); }
+
+.security-note span {
+    color:#08734a;
+    font-size:14px;
+}
+
+footer {
+    padding:29px 15px;
+    background:#021e17;
+    color:#d3e1d8;
+    font-size:11px;
+    line-height:2;
+    text-align:center;
+}
+
+footer strong {
+    color:var(--gold);
+    font-size:13px;
+}
+
+@keyframes appear {
+    from { opacity:0; transform:translateY(14px); }
+    to { opacity:1; transform:translateY(0); }
+}
 
 @media(max-width:760px) {
-    header { padding:30px 18px 60px; }
-    .login-layout { grid-template-columns:1fr; }
-    .welcome-panel { padding:34px 27px; }
-    .welcome-panel h2 { font-size:29px; }
-    .welcome-divider { margin:18px 0; }
-    .form-panel { padding:36px 25px; }
+    header {
+        padding:34px 18px 75px;
+    }
+
+    .logo-frame {
+        width:105px;
+        height:105px;
+    }
+
+    .login-layout {
+        grid-template-columns:1fr;
+        border-radius:21px;
+    }
+
+    .welcome-panel {
+        padding:37px 28px;
+    }
+
+    .welcome-panel h2 {
+        font-size:32px;
+        max-width:400px;
+    }
+
+    .feature-list {
+        grid-template-columns:1fr;
+    }
+
+    .welcome-divider {
+        margin:19px 0;
+    }
+
+    .form-panel {
+        padding:38px 27px;
+    }
+
+    .form-heading h2 {
+        font-size:31px;
+    }
+
+    main {
+        padding:0 13px;
+    }
 }
+
 @media(max-width:380px) {
-    .logo-frame { width:96px; height:96px; }
-    .form-panel { padding:30px 19px; }
+    .form-panel {
+        padding:31px 19px;
+    }
+
+    .welcome-panel {
+        padding:32px 22px;
+    }
+
+    .brand h1 {
+        font-size:28px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important;
+    }
 }
 </style>
 </head>
 
 <body>
+
 <div class="top-line"></div>
 
 <header>
@@ -284,9 +540,11 @@ footer strong { color:var(--gold); }
             <img src="../IMG-20261221-WA0000.jpg"
                  alt="Muslim Students Guard official logo">
         </div>
+
         <h1>Muslim Students Guard</h1>
         <p>Federal University of Technology, Minna</p>
         <p class="slogan">Kalimatullah Hiya Ulya</p>
+
         <span class="portal-label">OFFICIAL MEMBERS PORTAL</span>
     </div>
 </header>
@@ -296,17 +554,37 @@ footer strong { color:var(--gold); }
 
 <section class="welcome-panel">
     <span class="eyebrow">WELCOME TO MSG</span>
-    <h2>Your MSG community. Your members' space.</h2>
+
+    <h2>Your Community. Your Service. Your Space.</h2>
+
     <p>
-        Access the official members' portal to stay informed,
-        follow organisational updates, access authorised
-        resources and participate in your department's activities.
+        Welcome to the official digital space of the Muslim
+        Students Guard, FUT Minna. Access authorised member
+        resources, stay informed and remain connected with
+        your organisation.
     </p>
+
     <div class="welcome-divider"></div>
+
     <p class="welcome-note">
-        Secure access is reserved for approved members
-        with active membership accounts.
+        A secure members' space dedicated to approved and
+        active MSG members.
     </p>
+
+    <ul class="feature-list">
+        <li>
+            <span class="feature-icon">✦</span>
+            Official organisational updates
+        </li>
+        <li>
+            <span class="feature-icon">◇</span>
+            Authorised member resources
+        </li>
+        <li>
+            <span class="feature-icon">✓</span>
+            Secure member access
+        </li>
+    </ul>
 </section>
 
 <section class="form-panel">
@@ -315,8 +593,11 @@ footer strong { color:var(--gold); }
 <div id="login-section">
     <div class="form-heading">
         <span>MEMBER ACCESS</span>
-        <h2>Sign In</h2>
-        <p>Enter the email address and password associated with your registered MSG account.</p>
+        <h2>Welcome Back</h2>
+        <p>
+            Sign in using the email address and password
+            associated with your registered MSG account.
+        </p>
     </div>
 
     <form id="member-login-form">
@@ -339,23 +620,34 @@ footer strong { color:var(--gold); }
             </div>
         </div>
 
-        <a href="#" class="text-link" id="forgot-link">Forgot Password?</a>
+        <a href="#" class="text-link" id="forgot-link">
+            Forgot Password?
+        </a>
 
-        <button type="submit" class="sign-in-button" id="sign-in-button">
+        <button type="submit" class="sign-in-button"
+                id="sign-in-button">
             Sign In to Members Portal
         </button>
 
         <p id="login-message" class="form-message"
            role="status" aria-live="polite"></p>
     </form>
+
+    <div class="security-note">
+        <span>◆</span>
+        Protected access for approved MSG members
+    </div>
 </div>
 
 <!-- FORGOT PASSWORD -->
 <div id="forgot-section" hidden>
     <div class="form-heading">
         <span>ACCOUNT RECOVERY</span>
-        <h2>Forgot Password?</h2>
-        <p>Enter your registered email address. We will send you a secure password-reset link.</p>
+        <h2>Reset Access</h2>
+        <p>
+            Enter your registered email address.
+            We will send instructions for resetting your password.
+        </p>
     </div>
 
     <form id="forgot-form">
@@ -366,7 +658,8 @@ footer strong { color:var(--gold); }
                    autocomplete="email" required>
         </div>
 
-        <button type="submit" class="sign-in-button" id="recovery-button">
+        <button type="submit" class="sign-in-button"
+                id="recovery-button">
             Send Password Reset Link
         </button>
 
@@ -375,7 +668,7 @@ footer strong { color:var(--gold); }
     </form>
 
     <a href="#" class="back-link" id="back-to-login">
-        ← Back to Sign In
+        ← Return to Sign In
     </a>
 </div>
 
@@ -396,12 +689,14 @@ footer strong { color:var(--gold); }
                 <input type="password" id="new-password"
                        class="password-input"
                        placeholder="Create a password"
-                       minlength="8" autocomplete="new-password" required>
+                       minlength="8" autocomplete="new-password"
+                       required>
                 <button type="button" class="password-toggle"
                         data-toggle="new-password">Show</button>
             </div>
             <p class="password-hint">
-                Use at least 8 characters. Choose a password that is difficult for others to guess.
+                Use at least 8 characters and choose a password
+                that is difficult for others to guess.
             </p>
         </div>
 
@@ -411,13 +706,15 @@ footer strong { color:var(--gold); }
                 <input type="password" id="confirm-password"
                        class="password-input"
                        placeholder="Enter your password again"
-                       minlength="8" autocomplete="new-password" required>
+                       minlength="8" autocomplete="new-password"
+                       required>
                 <button type="button" class="password-toggle"
                         data-toggle="confirm-password">Show</button>
             </div>
         </div>
 
-        <button type="submit" class="sign-in-button" id="save-password-button">
+        <button type="submit" class="sign-in-button"
+                id="save-password-button">
             Save My Password
         </button>
 
@@ -524,7 +821,7 @@ function showPasswordSetup(isRecovery = false) {
         : "Welcome to MSG. Create a personal password to activate your members' portal access.";
 }
 
-function showMessage(element, message, color = "#6b7b74") {
+function showMessage(element, message, color = "#718078") {
     element.textContent = message;
     element.style.color = color;
 }
