@@ -1,11 +1,77 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>MSG Membership Applications</title>
+
     <link rel="stylesheet" href="../style.css">
+
+    <style>
+        .applications-wrapper {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .application-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-left: 5px solid #064e3b;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .application-card h3 {
+            color: #064e3b;
+        }
+
+        .application-card button {
+            margin: 6px 5px 6px 0;
+            padding: 11px 14px;
+            border: none;
+            border-radius: 6px;
+            background: #064e3b;
+            color: white;
+            cursor: pointer;
+        }
+
+        .application-card button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .application-card .reject-button {
+            background: #a12626;
+        }
+
+        .application-card .verify-button {
+            background: #986d12;
+        }
+
+        .application-card .account-button {
+            background: #176b3a;
+        }
+
+        .status-label {
+            font-weight: bold;
+        }
+
+        #page-message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 7px;
+            background: #f0f4f1;
+        }
+
+        .application-details p {
+            line-height: 1.6;
+            margin: 7px 0;
+        }
+    </style>
 </head>
 
 <body>
@@ -15,370 +81,46 @@
     <p>Muslim Students Guard, FUT Minna</p>
 </header>
 
-<main>
+<main class="applications-wrapper">
+
     <section>
         <h2>Application Management</h2>
 
         <p>
-            Review membership applications and verify
-            applicants before making approval decisions.
+            Review membership applications and verify applicants
+            before making approval decisions.
         </p>
 
+        <p id="page-message">Checking administrator access...</p>
+
         <div id="applications-container">
-            <p>Loading applications...</p>
+            Loading applications...
         </div>
     </section>
+
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+const SUPABASE_URL =
+    "https://gddthfilkpslygnljsxo.supabase.co";
 
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-    async function loadApplications() {
-
-    const container = document.getElementById("applications-container");
-
-    container.textContent = "Loading applications...";
-
-    const { data, error } = await supabaseClient
-        .from("membership_applications")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        console.error(error);
-        container.textContent =
-            "Unable to load applications. Please log in with an authorised administrator account.";
-        return;
-    }
-
-    container.textContent = "";
-
-    if (!data || data.length === 0) {
-        container.textContent = "No membership applications found.";
-        return;
-    }
-
-    data.forEach(application => {
-
-        const card = document.createElement("div");
-
-        const name = document.createElement("h3");
-        name.textContent = application.full_name;
-
-        const intake = document.createElement("p");
-        intake.textContent = "MSG Intake Number: " + application.intake_number;
-
-        const matric = document.createElement("p");
-        matric.textContent = "Matric Number: " + application.matric_number;
-
-        const department = document.createElement("p");
-        department.textContent = "Department: " + application.department;
-
-        const level = document.createElement("p");
-        level.textContent = "Level: " + application.level;
-
-        const email = document.createElement("p");
-        email.textContent = "Email: " + application.email;
-
-        const phone = document.createElement("p");
-        phone.textContent = "Phone: " + application.phone;
-
-        const status = document.createElement("p");
-        status.textContent = "Status: " + application.status;
-        const verification = document.createElement("p");
-verification.textContent =
-    "Identity Verification: " +
-    (application.identity_verified ? "Verified" : "Not Verified");
-
-const verifyButton = document.createElement("button");
-verifyButton.textContent = "Confirm Identity Verification";
-
-verifyButton.disabled = application.identity_verified === true;
-
-verifyButton.addEventListener("click", function() {
-    updateIdentityVerification(application.id);
-});
-
-        const approveButton = document.createElement("button");
-approveButton.textContent = "Approve Application";
-
-const rejectButton = document.createElement("button");
-rejectButton.textContent = "Reject Application";
-        const createAccountButton = document.createElement("button");
-createAccountButton.textContent = "Create Member Account";
-
-createAccountButton.disabled =
-    application.status !== "approved" ||
-    application.identity_verified !== true;
-
-createAccountButton.addEventListener("click", function() {
-    createMemberAccount(application.id);
-});
-
-approveButton.addEventListener("click", function() {
-    updateApplicationStatus(application.id, "approved");
-});
-
-rejectButton.addEventListener("click", function() {
-    updateApplicationStatus(application.id, "rejected");
-});
-
-card.append(
-    name,
-    intake,
-    matric,
-    department,
-    level,
-    email,
-    phone,
-    status,
-    verification,
-    verifyButton,
-    approveButton,
-    rejectButton,
-    createAccountButton
-);
-
-container.appendChild(card);
-
-    });
-}
-
-async function updateApplicationStatus(applicationId, newStatus) {
-
-    const confirmed = confirm(
-        "Are you sure you want to " + newStatus + " this application?"
-    );
-
-    if (!confirmed) {
-        return;
-    }
-    async function updateIdentityVerification(applicationId) {
-
-    const confirmed = confirm(
-        "Have you independently verified this applicant's matriculation number and MSG intake number?"
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await supabaseClient
-        .from("membership_applications")
-        .update({ identity_verified: true })
-        .eq("id", applicationId);
-
-    if (error) {
-        console.error(error);
-        alert("Unable to verify applicant identity.");
-        return;
-
-<script>
-const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+const SUPABASE_KEY =
+    "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
-async function loadApplications() {
+const container =
+    document.getElementById("applications-container");
 
-    const container = document.getElementById("applications-container");
+const pageMessage =
+    document.getElementById("page-message");
 
-    container.textContent = "Loading applications...";
 
-    const { data, error } = await supabaseClient
-        .from("membership_applications")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        console.error(error);
-        container.textContent = "Unable to load applications. Please log in with an authorised administrator account.";
-        return;
-    }
-
-    container.textContent = "";
-
-    if (!data || data.length === 0) {
-        container.textContent = "No membership applications found.";
-        return;
-    }
-
-    data.forEach(application => {
-
-        const card = document.createElement("div");
-
-        const name = document.createElement("h3");
-        name.textContent = application.full_name;
-
-        const intake = document.createElement("p");
-        intake.textContent = "MSG Intake Number: " + application.intake_number;
-
-        const matric = document.createElement("p");
-        matric.textContent = "Matric Number: " + application.matric_number;
-
-        const department = document.createElement("p");
-        department.textContent = "Department: " + application.department;
-
-        const level = document.createElement("p");
-        level.textContent = "Level: " + application.level;
-
-        const email = document.createElement("p");
-        email.textContent = "Email: " + application.email;
-
-        const phone = document.createElement("p");
-        phone.textContent = "Phone: " + application.phone;
-
-        const status = document.createElement("p");
-        status.textContent = "Status: " + application.status;
-
-        const verification = document.createElement("p");
-        verification.textContent =
-            "Identity Verification: " +
-            (application.identity_verified ? "Verified" : "Not Verified");
-
-        const verifyButton = document.createElement("button");
-        verifyButton.textContent = "Confirm Identity Verification";
-        verifyButton.disabled = application.identity_verified === true;
-
-        verifyButton.addEventListener("click", function() {
-            updateIdentityVerification(application.id);
-        });
-
-        const approveButton = document.createElement("button");
-        approveButton.textContent = "Approve Application";
-        approveButton.disabled = application.status === "approved";
-
-        const rejectButton = document.createElement("button");
-        rejectButton.textContent = "Reject Application";
-        rejectButton.disabled = application.status === "rejected";
-
-        const createAccountButton = document.createElement("button");
-        createAccountButton.textContent = "Create Member Account";
-
-        createAccountButton.disabled =
-            application.status !== "approved" ||
-            application.identity_verified !== true;
-
-        createAccountButton.addEventListener("click", function() {
-            createMemberAccount(application.id);
-        });
-
-        approveButton.addEventListener("click", function() {
-            updateApplicationStatus(application.id, "approved");
-        });
-
-        rejectButton.addEventListener("click", function() {
-            updateApplicationStatus(application.id, "rejected");
-        });
-
-        card.append(
-            name,
-            intake,
-            matric,
-            department,
-            level,
-            email,
-            phone,
-            status,
-            verification,
-            verifyButton,
-            approveButton,
-            rejectButton,
-            createAccountButton
-        );
-
-        container.appendChild(card);
-
-    });
-}
-
-async function updateApplicationStatus(applicationId, newStatus) {
-
-    const confirmed = confirm(
-        "Are you sure you want to " + newStatus + " this application?"
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await supabaseClient
-        .from("membership_applications")
-        .update({ status: newStatus })
-        .eq("id", applicationId);
-
-    if (error) {
-        console.error(error);
-        alert("Unable to update application status. Please check your administrator access.");
-        return;
-    }
-
-    alert("Application status updated successfully.");
-
-    loadApplications();
-}
-
-async function updateIdentityVerification(applicationId) {
-
-    const confirmed = confirm(
-        "Have you independently verified this applicant's matriculation number and MSG intake number?"
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await supabaseClient
-        .from("membership_applications")
-        .update({ identity_verified: true })
-        .eq("id", applicationId);
-
-    if (error) {
-        console.error(error);
-        alert("Unable to verify applicant identity.");
-        return;
-    }
-
-    alert("Applicant identity verification recorded successfully.");
-
-    loadApplications();
-}
-
-async function createMemberAccount(applicationId) {
-
-    const confirmed = confirm(
-        "Create a member account and send an invitation to this applicant?"
-    );
-
-    if (!confirmed) return;
-
-    const { data, error } = await supabaseClient.functions.invoke(
-        "create-member-account",
-        {
-            body: {
-                application_id: applicationId
-            }
-        }
-    );
-
-    if (error) {
-        console.error(error);
-        alert("Unable to create member account. Please check the application and administrator access.");
-        return;
-    }
-
-    if (!data || !data.success) {
-        alert(data?.error || "Member account creation failed.");
-        return;
-    }
-
-    alert("Member account created and invitation sent successfully.");
-
-    loadApplications();
-}
 async function protectApplicationsPage() {
 
     const { data: { user }, error } =
@@ -406,8 +148,271 @@ async function protectApplicationsPage() {
         return;
     }
 
-    loadApplications();
+    await loadApplications();
 }
 
+
+async function loadApplications() {
+
+    container.textContent = "Loading applications...";
+
+    const { data, error } = await supabaseClient
+        .from("membership_applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Application loading error:", error);
+
+        pageMessage.textContent =
+            "Unable to load applications. Check administrator permissions.";
+
+        container.textContent = error.message;
+        return;
+    }
+
+    container.textContent = "";
+
+    if (!data || data.length === 0) {
+        container.textContent =
+            "No membership applications found.";
+
+        pageMessage.textContent =
+            "Administrator access confirmed.";
+
+        return;
+    }
+
+    pageMessage.textContent =
+        data.length + " application(s) found.";
+
+    data.forEach(application => {
+
+        const card = document.createElement("article");
+        card.className = "application-card";
+
+        const heading = document.createElement("h3");
+        heading.textContent =
+            application.full_name || "Unnamed Applicant";
+
+        const details = document.createElement("div");
+        details.className = "application-details";
+
+        function addDetail(label, value) {
+            const paragraph = document.createElement("p");
+            paragraph.textContent =
+                label + ": " +
+                (value === null || value === undefined || value === ""
+                    ? "Not provided"
+                    : value);
+
+            details.appendChild(paragraph);
+        }
+
+        addDetail("Email", application.email);
+        addDetail("Phone", application.phone);
+        addDetail("Matric Number", application.matric_number);
+        addDetail("MSG Intake Number", application.intake_number);
+        addDetail("Department", application.department);
+        addDetail("Academic Level", application.level);
+        addDetail("Additional Message", application.message);
+        addDetail("Submitted", application.created_at);
+
+        addDetail("Status", application.status);
+
+        addDetail(
+            "Identity Verification",
+            application.identity_verified
+                ? "Verified"
+                : "Not Verified"
+        );
+
+        const verifyButton =
+            document.createElement("button");
+
+        verifyButton.className = "verify-button";
+        verifyButton.textContent =
+            "Confirm Identity Verification";
+
+        verifyButton.disabled =
+            application.identity_verified === true;
+
+        verifyButton.addEventListener("click", function() {
+            updateIdentityVerification(application.id);
+        });
+
+        const approveButton =
+            document.createElement("button");
+
+        approveButton.textContent = "Approve Application";
+
+        approveButton.disabled =
+            application.status === "approved";
+
+        approveButton.addEventListener("click", function() {
+            updateApplicationStatus(application.id, "approved");
+        });
+
+        const rejectButton =
+            document.createElement("button");
+
+        rejectButton.className = "reject-button";
+        rejectButton.textContent = "Reject Application";
+
+        rejectButton.disabled =
+            application.status === "rejected";
+
+        rejectButton.addEventListener("click", function() {
+            updateApplicationStatus(application.id, "rejected");
+        });
+
+        const createAccountButton =
+            document.createElement("button");
+
+        createAccountButton.className = "account-button";
+        createAccountButton.textContent =
+            "Create Member Account";
+
+        createAccountButton.disabled =
+            application.status !== "approved" ||
+            application.identity_verified !== true;
+
+        createAccountButton.addEventListener("click", function() {
+            createMemberAccount(application.id);
+        });
+
+        card.append(
+            heading,
+            details,
+            verifyButton,
+            approveButton,
+            rejectButton,
+            createAccountButton
+        );
+
+        container.appendChild(card);
+
+    });
+}
+
+
+async function updateApplicationStatus(
+    applicationId,
+    newStatus
+) {
+
+    const confirmed = confirm(
+        "Are you sure you want to " +
+        newStatus + " this application?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+        .from("membership_applications")
+        .update({ status: newStatus })
+        .eq("id", applicationId);
+
+    if (error) {
+        console.error(error);
+
+        alert(
+            "Unable to update application status: " +
+            error.message
+        );
+
+        return;
+    }
+
+    alert("Application status updated successfully.");
+
+    await loadApplications();
+}
+
+
+async function updateIdentityVerification(applicationId) {
+
+    const confirmed = confirm(
+        "Have you independently verified this applicant's " +
+        "matriculation number and MSG intake number?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+        .from("membership_applications")
+        .update({ identity_verified: true })
+        .eq("id", applicationId);
+
+    if (error) {
+        console.error(error);
+
+        alert(
+            "Unable to verify applicant identity: " +
+            error.message
+        );
+
+        return;
+    }
+
+    alert(
+        "Applicant identity verification recorded successfully."
+    );
+
+    await loadApplications();
+}
+
+
+async function createMemberAccount(applicationId) {
+
+    const confirmed = confirm(
+        "Create a member account and send an invitation " +
+        "to this applicant?"
+    );
+
+    if (!confirmed) return;
+
+    const { data, error } =
+        await supabaseClient.functions.invoke(
+            "create-member-account",
+            {
+                body: {
+                    application_id: applicationId
+                }
+            }
+        );
+
+    if (error) {
+        console.error(error);
+
+        alert(
+            "Unable to create member account. " +
+            "Please check administrator access."
+        );
+
+        return;
+    }
+
+    if (!data || !data.success) {
+        alert(
+            data?.error ||
+            "Member account creation failed."
+        );
+
+        return;
+    }
+
+    alert(
+        "Member account created and invitation sent successfully."
+    );
+
+    await loadApplications();
+}
+
+
 protectApplicationsPage();
+
 </script>
+
+</body>
+</html>
