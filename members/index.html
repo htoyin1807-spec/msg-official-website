@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,12 +22,17 @@
             --cream: #f7f5ed;
             --white: #ffffff;
             --muted: #6b7b74;
+            --red: #b42318;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
         }
 
         body {
@@ -40,13 +46,26 @@
 
         .top-line {
             height: 6px;
-            background: linear-gradient(90deg, var(--deep-green), var(--gold), var(--green));
+            background: linear-gradient(
+                90deg,
+                var(--deep-green),
+                var(--gold),
+                var(--green)
+            );
         }
 
         header {
             background:
-                radial-gradient(circle at 85% 15%, rgba(214,173,85,.17), transparent 30%),
-                linear-gradient(135deg, var(--deep-green), var(--green));
+                radial-gradient(
+                    circle at 85% 15%,
+                    rgba(214,173,85,.17),
+                    transparent 30%
+                ),
+                linear-gradient(
+                    135deg,
+                    var(--deep-green),
+                    var(--green)
+                );
             color: white;
             padding: 35px 20px 65px;
             text-align: center;
@@ -139,13 +158,17 @@
             background: white;
             border-radius: 22px;
             overflow: hidden;
-            box-shadow: 0 18px 55px rgba(4, 48, 35, .12);
+            box-shadow: 0 18px 55px rgba(4,48,35,.12);
             border: 1px solid #e8e9df;
         }
 
         .welcome-panel {
             background:
-                radial-gradient(circle at 10% 90%, rgba(214,173,85,.14), transparent 35%),
+                radial-gradient(
+                    circle at 10% 90%,
+                    rgba(214,173,85,.14),
+                    transparent 35%
+                ),
                 linear-gradient(145deg, #084b37, #03291f);
             color: white;
             padding: 55px 38px;
@@ -251,6 +274,10 @@
             box-shadow: 0 0 0 3px rgba(6,61,46,.09);
         }
 
+        .password-input {
+            padding-right: 68px;
+        }
+
         .password-toggle {
             position: absolute;
             right: 13px;
@@ -264,10 +291,6 @@
             font-weight: 700;
             cursor: pointer;
             padding: 5px;
-        }
-
-        .password-input {
-            padding-right: 65px;
         }
 
         .sign-in-button {
@@ -298,7 +321,7 @@
             transform: none;
         }
 
-        #login-message {
+        .form-message {
             min-height: 22px;
             margin-top: 17px;
             font-size: 13px;
@@ -318,6 +341,13 @@
 
         .back-link:hover {
             color: #a17a2f;
+        }
+
+        .password-hint {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+            margin-top: 8px;
         }
 
         footer {
@@ -378,6 +408,7 @@
 
 <header>
     <div class="brand">
+
         <div class="logo-frame">
             <img
                 src="../IMG-20261221-WA0000.jpg"
@@ -388,15 +419,21 @@
         <h1>Muslim Students Guard</h1>
         <p>Federal University of Technology, Minna</p>
         <p class="slogan">Kalimatullah Hiya Ulya</p>
-        <span class="portal-label">OFFICIAL MEMBERS PORTAL</span>
+
+        <span class="portal-label">
+            OFFICIAL MEMBERS PORTAL
+        </span>
+
     </div>
 </header>
 
 <main>
+
     <div class="login-layout">
 
         <section class="welcome-panel">
-            <span class="eyebrow">WELCOME BACK</span>
+
+            <span class="eyebrow">WELCOME TO MSG</span>
 
             <h2>Your MSG community. Your members' space.</h2>
 
@@ -412,169 +449,635 @@
                 Secure access is reserved for approved members
                 with active membership accounts.
             </p>
+
         </section>
 
         <section class="form-panel">
-            <div class="form-heading">
-                <span>MEMBER ACCESS</span>
-                <h2>Sign In</h2>
-                <p>
-                    Enter the email address and password associated
-                    with your registered MSG account.
-                </p>
-            </div>
 
-            <form id="member-login-form">
+            <!-- MEMBER LOGIN -->
+            <div id="login-section">
 
-                <div class="form-group">
-                    <label for="email">Email Address</label>
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="Enter your registered email"
-                        autocomplete="username"
-                        required
-                    >
+                <div class="form-heading">
+                    <span>MEMBER ACCESS</span>
+                    <h2>Sign In</h2>
+                    <p>
+                        Enter the email address and password associated
+                        with your registered MSG account.
+                    </p>
                 </div>
 
-                <div class="form-group">
-                    <label for="password">Password</label>
+                <form id="member-login-form">
 
-                    <div class="input-wrap">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+
                         <input
-                            type="password"
-                            id="password"
-                            class="password-input"
-                            placeholder="Enter your password"
-                            autocomplete="current-password"
+                            type="email"
+                            id="email"
+                            placeholder="Enter your registered email"
+                            autocomplete="username"
                             required
                         >
-
-                        <button
-                            type="button"
-                            class="password-toggle"
-                            id="password-toggle"
-                        >
-                            Show
-                        </button>
                     </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <div class="input-wrap">
+
+                            <input
+                                type="password"
+                                id="password"
+                                class="password-input"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-toggle="password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="sign-in-button"
+                        id="sign-in-button"
+                    >
+                        Sign In to Members Portal
+                    </button>
+
+                    <p
+                        id="login-message"
+                        class="form-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </form>
+
+            </div>
+
+            <!-- MEMBER PASSWORD SETUP -->
+            <div id="password-setup-section" hidden>
+
+                <div class="form-heading">
+                    <span>ACCOUNT ACTIVATION</span>
+                    <h2>Create Your Password</h2>
+
+                    <p>
+                        Welcome to MSG. Create a personal password
+                        to activate your members' portal access.
+                    </p>
                 </div>
 
-                <button
-                    type="submit"
-                    class="sign-in-button"
-                    id="sign-in-button"
-                >
-                    Sign In to Members Portal
-                </button>
+                <form id="password-setup-form">
 
-                <p id="login-message" role="status" aria-live="polite"></p>
+                    <div class="form-group">
 
-            </form>
+                        <label for="new-password">
+                            New Password
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <input
+                                type="password"
+                                id="new-password"
+                                class="password-input"
+                                placeholder="Create a password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-toggle="new-password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                        <p class="password-hint">
+                            Use at least 8 characters. Choose a password
+                            that is difficult for others to guess.
+                        </p>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="confirm-password">
+                            Confirm Password
+                        </label>
+
+                        <div class="input-wrap">
+
+                            <input
+                                type="password"
+                                id="confirm-password"
+                                class="password-input"
+                                placeholder="Enter your password again"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-toggle="confirm-password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="sign-in-button"
+                        id="save-password-button"
+                    >
+                        Activate My Account
+                    </button>
+
+                    <p
+                        id="setup-message"
+                        class="form-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </form>
+
+            </div>
 
             <a class="back-link" href="../index.html">
                 ← Return to the Public Website
             </a>
+
         </section>
 
     </div>
+
 </main>
 
 <footer>
+
     <p><strong>Muslim Students Guard (MSG)</strong></p>
     <p>Federal University of Technology, Minna</p>
     <p>Kalimatullah Hiya Ulya.</p>
     <p>© 2026 MSG FUT Minna. All rights reserved.</p>
+
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+"use strict";
+
+// ==========================================
+// SUPABASE CONFIGURATION
+// ==========================================
+
+const SUPABASE_URL =
+    "https://gddthfilkpslygnljsxo.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_KEY
+    SUPABASE_KEY,
+    {
+        auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+        }
+    }
 );
 
-const loginForm = document.getElementById("member-login-form");
-const loginMessage = document.getElementById("login-message");
-const signInButton = document.getElementById("sign-in-button");
-const passwordInput = document.getElementById("password");
-const passwordToggle = document.getElementById("password-toggle");
+// ==========================================
+// PAGE ELEMENTS
+// ==========================================
 
-passwordToggle.addEventListener("click", function () {
-    const isPassword = passwordInput.type === "password";
+const loginSection =
+    document.getElementById("login-section");
 
-    passwordInput.type = isPassword ? "text" : "password";
-    passwordToggle.textContent = isPassword ? "Hide" : "Show";
+const passwordSetupSection =
+    document.getElementById("password-setup-section");
+
+const loginForm =
+    document.getElementById("member-login-form");
+
+const passwordSetupForm =
+    document.getElementById("password-setup-form");
+
+const loginMessage =
+    document.getElementById("login-message");
+
+const setupMessage =
+    document.getElementById("setup-message");
+
+const signInButton =
+    document.getElementById("sign-in-button");
+
+const savePasswordButton =
+    document.getElementById("save-password-button");
+
+// ==========================================
+// MESSAGE HANDLING
+// ==========================================
+
+function showMessage(element, message, color) {
+    element.textContent = message;
+    element.style.color = color;
+}
+
+function showLogin() {
+    loginSection.hidden = false;
+    passwordSetupSection.hidden = true;
+}
+
+function showPasswordSetup() {
+    loginSection.hidden = true;
+    passwordSetupSection.hidden = false;
+}
+
+// ==========================================
+// PASSWORD VISIBILITY
+// ==========================================
+
+document.querySelectorAll("[data-toggle]").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        const input = document.getElementById(
+            button.dataset.toggle
+        );
+
+        if (!input) return;
+
+        const isHidden = input.type === "password";
+
+        input.type = isHidden ? "text" : "password";
+
+        button.textContent = isHidden ? "Hide" : "Show";
+
+    });
+
 });
+
+// ==========================================
+// CHECK MEMBER ACCOUNT ACCESS
+// ==========================================
+
+async function verifyMemberAccess(userId) {
+
+    const { data: membership, error } =
+        await supabaseClient
+            .from("member_accounts")
+            .select("is_active")
+            .eq("user_id", userId)
+            .maybeSingle();
+
+    if (error) {
+        console.error("Membership verification failed:", error);
+        throw new Error(
+            "Unable to verify your MSG membership. Please try again."
+        );
+    }
+
+    if (!membership || membership.is_active !== true) {
+        throw new Error(
+            "Your account does not have active MSG membership access. Contact the website administrator."
+        );
+    }
+
+    return true;
+}
+
+// ==========================================
+// INVITATION AND RECOVERY LINK HANDLING
+// ==========================================
+
+async function checkInvitation() {
+
+    const queryParams = new URLSearchParams(
+        window.location.search
+    );
+
+    const hashParams = new URLSearchParams(
+        window.location.hash.startsWith("#")
+            ? window.location.hash.substring(1)
+            : window.location.hash
+    );
+
+    const invitationType =
+        queryParams.get("type") ||
+        hashParams.get("type");
+
+    const authError =
+        queryParams.get("error_description") ||
+        hashParams.get("error_description");
+
+    if (authError) {
+
+        showLogin();
+
+        showMessage(
+            loginMessage,
+            "Your invitation link could not be used. It may have expired. Please contact the MSG website administrator.",
+            "#b42318"
+        );
+
+        return;
+    }
+
+    if (
+        invitationType === "invite" ||
+        invitationType === "recovery"
+    ) {
+
+        // Allow Supabase to process the invitation callback.
+        const { data, error } =
+            await supabaseClient.auth.getSession();
+
+        if (error || !data.session) {
+
+            showLogin();
+
+            showMessage(
+                loginMessage,
+                "Your invitation session is invalid or expired. Please request a new invitation.",
+                "#b42318"
+            );
+
+            return;
+        }
+
+        showPasswordSetup();
+
+        return;
+    }
+
+    // Check whether an already signed-in member has access.
+    const { data, error } =
+        await supabaseClient.auth.getSession();
+
+    if (error) {
+        console.error("Session check failed:", error);
+        return;
+    }
+
+    if (data.session?.user) {
+
+        try {
+
+            await verifyMemberAccess(data.session.user.id);
+
+            window.location.replace("dashboard.html");
+
+        } catch (error) {
+
+            await supabaseClient.auth.signOut();
+
+            showMessage(
+                loginMessage,
+                error.message,
+                "#b42318"
+            );
+
+        }
+    }
+}
+
+// ==========================================
+// MEMBER SIGN-IN
+// ==========================================
 
 loginForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
-    const password = passwordInput.value;
+    const email =
+        document.getElementById("email").value.trim();
 
-    loginMessage.style.color = "#6b7b74";
-    loginMessage.textContent = "Verifying your account...";
+    const password =
+        document.getElementById("password").value;
+
+    showMessage(
+        loginMessage,
+        "Verifying your account...",
+        "#6b7b74"
+    );
 
     signInButton.disabled = true;
     signInButton.textContent = "Please wait...";
 
     try {
 
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email: email,
-            password: password
-        });
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
 
         if (error) {
-            loginMessage.style.color = "#b42318";
-            loginMessage.textContent = "Invalid email or password.";
-            return;
-        }
 
-        const { data: membership, error: membershipError } =
-            await supabaseClient
-                .from("member_accounts")
-                .select("is_active")
-                .eq("user_id", data.user.id)
-                .maybeSingle();
-
-        if (membershipError || !membership || !membership.is_active) {
-
-            await supabaseClient.auth.signOut();
-
-            loginMessage.style.color = "#b42318";
-            loginMessage.textContent =
-                "Your account does not have active MSG membership access.";
+            showMessage(
+                loginMessage,
+                "Invalid email or password. If you have not created your password, open your MSG invitation email first.",
+                "#b42318"
+            );
 
             return;
         }
 
-        window.location.href = "dashboard.html";
+        await verifyMemberAccess(data.user.id);
+
+        showMessage(
+            loginMessage,
+            "Login successful. Opening your dashboard...",
+            "#087443"
+        );
+
+        window.location.replace("dashboard.html");
 
     } catch (error) {
 
-        console.error(error);
+        console.error("Member sign-in error:", error);
 
-        loginMessage.style.color = "#b42318";
-        loginMessage.textContent =
-            "A connection error occurred. Please try again.";
+        await supabaseClient.auth.signOut();
+
+        showMessage(
+            loginMessage,
+            error.message ||
+                "Unable to sign in. Please try again.",
+            "#b42318"
+        );
 
     } finally {
 
         signInButton.disabled = false;
-        signInButton.textContent = "Sign In to Members Portal";
+
+        signInButton.textContent =
+            "Sign In to Members Portal";
 
     }
 
 });
+
+// ==========================================
+// MEMBER PASSWORD CREATION
+// ==========================================
+
+passwordSetupForm.addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const newPassword =
+            document.getElementById("new-password").value;
+
+        const confirmPassword =
+            document.getElementById("confirm-password").value;
+
+        if (newPassword.length < 8) {
+
+            showMessage(
+                setupMessage,
+                "Your password must contain at least 8 characters.",
+                "#b42318"
+            );
+
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+
+            showMessage(
+                setupMessage,
+                "The passwords do not match.",
+                "#b42318"
+            );
+
+            return;
+        }
+
+        savePasswordButton.disabled = true;
+
+        savePasswordButton.textContent =
+            "Activating account...";
+
+        showMessage(
+            setupMessage,
+            "Securing your account...",
+            "#6b7b74"
+        );
+
+        try {
+
+            const { data: sessionData, error: sessionError } =
+                await supabaseClient.auth.getSession();
+
+            if (
+                sessionError ||
+                !sessionData.session ||
+                !sessionData.session.user
+            ) {
+
+                throw new Error(
+                    "Your invitation session has expired. Please contact the website administrator for a new invitation."
+                );
+
+            }
+
+            const { data, error } =
+                await supabaseClient.auth.updateUser({
+                    password: newPassword
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            if (!data.user) {
+                throw new Error(
+                    "Password update could not be confirmed."
+                );
+            }
+
+            // Confirm the account is linked to an active membership.
+            await verifyMemberAccess(data.user.id);
+
+            showMessage(
+                setupMessage,
+                "Your password has been created successfully. Opening your MSG dashboard...",
+                "#087443"
+            );
+
+            setTimeout(function() {
+
+                window.location.replace("dashboard.html");
+
+            }, 1500);
+
+        } catch (error) {
+
+            console.error("Password activation error:", error);
+
+            showMessage(
+                setupMessage,
+                error.message ||
+                    "Unable to create your password. Please try again.",
+                "#b42318"
+            );
+
+        } finally {
+
+            savePasswordButton.disabled = false;
+
+            savePasswordButton.textContent =
+                "Activate My Account";
+
+        }
+
+    }
+);
+
+// ==========================================
+// START MEMBERS PORTAL
+// ==========================================
+
+checkInvitation().catch(error => {
+
+    console.error("Portal initialization error:", error);
+
+    showLogin();
+
+    showMessage(
+        loginMessage,
+        "Unable to verify your account. Please refresh the page and try again.",
+        "#b42318"
+    );
+
+});
+
 </script>
 
 </body>
 </html>
-
