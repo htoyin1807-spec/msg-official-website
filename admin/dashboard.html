@@ -1,202 +1,811 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MSG Admin Dashboard</title>
-    
-<a href="Officers.html"
-   style="display:inline-block;
-   background:#075c38;
-   color:white;
-   padding:12px 20px;
-   border-radius:8px;
-   text-decoration:none;
-   margin:15px 0;">
-   Manage Officers
-</a>
+<meta name="theme-color" content="#063d2e">
 
-<a href="Activities.html"
-   style="display:inline-block;
-   background:#075c38;
-   color:white;
-   padding:12px 20px;
-   border-radius:8px;
-   text-decoration:none;
-   margin:15px 0;">
-   Manage Activities
-</a>
+<title>MSG Executive Administration Dashboard</title>
 
-<a href="Announcements.html"
-   style="display:inline-block;
-   background:#075c38;
-   color:white;
-   padding:12px 20px;
-   border-radius:8px;
-   text-decoration:none;
-   margin:15px 0;">
-   Manage Announcements
-</a>
-
-<a href="Gallery.html"
-   style="display:inline-block;
-   background:#075c38;
-   color:white;
-   padding:12px 20px;
-   border-radius:8px;
-   text-decoration:none;
-   margin:15px 0;">
-   Manage Gallery
-</a>
-    
-<a href="Applications.html" class="admin-button">
-    Manage Membership Applications
-</a>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 
 <style>
+:root {
+    --green: #063d2e;
+    --green-light: #0b6045;
+    --gold: #d9b65c;
+    --cream: #f8f6ef;
+    --background: #f3f6f2;
+    --text: #193b2e;
+    --muted: #74847b;
+    --white: #ffffff;
+    --border: #e8eee8;
+}
+
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f1f5f2;
-    color: #24352b;
+    font-family: "DM Sans", sans-serif;
+    background: var(--background);
+    color: var(--text);
 }
 
-header {
-    background: #075b35;
-    color: white;
-    padding: 20px;
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.dashboard-layout {
+    min-height: 100vh;
     display: flex;
-    justify-content: space-between;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 265px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #063d2e, #032c22);
+    color: white;
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.brand {
+    display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0 7px 27px;
+    border-bottom: 1px solid rgba(255,255,255,.13);
+}
+
+.logo-frame {
+    width: 55px;
+    height: 55px;
+    padding: 4px;
+    background: linear-gradient(145deg, #f4df9d, #c79b3c);
+    border-radius: 13px;
+    flex-shrink: 0;
+}
+
+.logo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: white;
+    border-radius: 9px;
+}
+
+.brand h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+    color: white;
+}
+
+.brand p {
+    font-size: 9px;
+    color: #e5d5a6;
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.nav-heading {
+    font-size: 10px;
+    font-weight: 800;
+    color: #9eb8a8;
+    letter-spacing: 1.5px;
+    padding: 27px 12px 12px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #d8e7dc;
+    transition: .2s ease;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav a.active {
+    background: rgba(255,255,255,.13);
+    color: white;
+}
+
+.sidebar-nav a.active {
+    border-left: 3px solid var(--gold);
+}
+
+.nav-icon {
+    font-size: 19px;
+    width: 23px;
+    text-align: center;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 25px;
+}
+
+.sidebar-bottom a {
+    display: block;
+    color: #e4d5aa;
+    padding: 12px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+.sidebar-bottom a:hover {
+    background: rgba(255,255,255,.1);
+}
+
+/* MAIN AREA */
+
+.main-area {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    min-height: 78px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 15px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.topbar h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 23px;
+    color: var(--green);
+}
+
+.topbar p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
     gap: 12px;
 }
 
-header h2 {
-    margin: 0;
+.admin-badge {
+    background: #edf5ef;
+    color: #176342;
+    border: 1px solid #dcebe0;
+    padding: 9px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
 }
 
-button {
-    border: none;
-    padding: 11px 16px;
-    border-radius: 6px;
+.logout-button {
+    background: #fff0ed;
+    color: #a43b32;
+    border: 1px solid #f4d9d4;
+    border-radius: 9px;
+    padding: 10px 15px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
     cursor: pointer;
 }
 
-.logout {
-    background: white;
-    color: #075b35;
-    font-weight: bold;
+.logout-button:hover {
+    background: #fce1dc;
 }
 
 main {
-    max-width: 1100px;
-    margin: 25px auto;
-    padding: 15px;
+    max-width: 1450px;
+    margin: auto;
+    padding: 30px;
 }
 
-.welcome {
-    background: white;
-    padding: 22px;
-    border-radius: 10px;
-    margin-bottom: 22px;
+/* WELCOME */
+
+.welcome-banner {
+    background:
+        radial-gradient(circle at 90% 10%, rgba(217,182,92,.24), transparent 28%),
+        linear-gradient(110deg, #063d2e, #0b6749);
+    border-radius: 19px;
+    padding: 34px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 28px;
+    box-shadow: 0 12px 30px rgba(6,61,46,.13);
 }
 
-.dashboard-grid {
+.welcome-banner::after {
+    content: "MSG";
+    position: absolute;
+    right: 25px;
+    bottom: -32px;
+    font-family: "Playfair Display", serif;
+    font-size: 120px;
+    font-weight: 800;
+    color: rgba(255,255,255,.055);
+    pointer-events: none;
+}
+
+.welcome-label {
+    color: #e8d69f;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 13px;
+}
+
+.welcome-banner h1 {
+    font-family: "Playfair Display", serif;
+    font-size: 31px;
+    margin-bottom: 9px;
+}
+
+.welcome-banner p {
+    color: #dcece2;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.welcome-role {
+    display: inline-block;
+    margin-top: 17px;
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.18);
+    padding: 8px 13px;
+    border-radius: 30px;
+    color: #f3dfa7;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 28px 0 17px;
+}
+
+.section-heading h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 22px;
+    color: var(--green);
+}
+
+.section-heading p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+/* STATISTICS */
+
+.stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
 }
 
-.card {
+.stat-card {
     background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 21px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.025);
+    transition: .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0,0,0,.06);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 19px;
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    background: #edf5ef;
+    border-radius: 12px;
+    font-size: 21px;
+}
+
+.stat-card h3 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.stat-number {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--green);
+    margin-top: 7px;
+    overflow-wrap: anywhere;
+}
+
+.stat-description {
+    font-size: 10px;
+    color: #91a097;
+    margin-top: 6px;
+}
+
+/* MANAGEMENT CARDS */
+
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.management-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
     padding: 22px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: .25s ease;
+    display: flex;
+    flex-direction: column;
+    min-height: 190px;
 }
 
-.card h3 {
-    color: #075b35;
-    margin-top: 0;
+.management-card:hover {
+    transform: translateY(-4px);
+    border-color: #c9dcca;
+    box-shadow: 0 12px 25px rgba(0,0,0,.06);
 }
 
-.number {
-    font-size: 28px;
-    font-weight: bold;
+.management-icon {
+    width: 47px;
+    height: 47px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #f2f5eb;
+    font-size: 22px;
+    margin-bottom: 16px;
 }
 
-.status {
-    margin-top: 20px;
-    color: #666;
+.management-card h3 {
+    color: var(--green);
+    font-size: 15px;
+    margin-bottom: 8px;
 }
 
-footer {
+.management-card p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+    margin-bottom: 17px;
+    flex: 1;
+}
+
+.management-link {
+    color: #0b7650;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.management-link:hover {
+    color: #a47c24;
+}
+
+/* STATUS AND FOOTER */
+
+.status-panel {
+    margin-top: 27px;
+    padding: 16px 19px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    background: #d6a83e;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-panel p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.footer {
     text-align: center;
-    padding: 25px;
-    color: #777;
+    padding: 25px 15px;
+    font-size: 10px;
+    color: #89978f;
+}
+
+/* MOBILE */
+
+@media (max-width: 1050px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .management-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .dashboard-layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .brand {
+        padding-bottom: 15px;
+    }
+
+    .nav-heading {
+        padding-top: 17px;
+    }
+
+    .sidebar-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sidebar-nav a {
+        padding: 11px 9px;
+        font-size: 11px;
+    }
+
+    .sidebar-bottom {
+        padding-top: 12px;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .topbar h2 {
+        font-size: 19px;
+    }
+
+    .admin-badge {
+        display: none;
+    }
+
+    main {
+        padding: 18px 14px;
+    }
+
+    .welcome-banner {
+        padding: 25px 21px;
+    }
+
+    .welcome-banner h1 {
+        font-size: 25px;
+    }
+
+    .welcome-banner::after {
+        font-size: 80px;
+        right: 10px;
+    }
+
+    .management-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 390px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .logout-button {
+        padding: 9px 11px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<header>
-    <h2>MSG Administration</h2>
-    <button class="logout" id="logoutButton">
-        Logout
-    </button>
-</header>
+<div class="dashboard-layout">
 
-<main>
+    <!-- SIDEBAR -->
 
-    <section class="welcome">
-        <h2>Welcome, <span id="adminName">Administrator</span></h2>
-        <p>Muslim Students Guard, FUT Minna</p>
-        <p>Role: <strong id="adminRole">Verifying...</strong></p>
-    </section>
+    <aside class="sidebar">
 
-    <section class="dashboard-grid">
+        <div class="brand">
 
-        <div class="card">
-            <h3>Officers</h3>
-            <p class="number" id="officerCount">—</p>
-            <p>Registered officer records</p>
+            <div class="logo-frame">
+                <img
+                    src="../IMG-20261221-WA0000.jpg"
+                    alt="MSG Logo"
+                >
+            </div>
+
+            <div>
+                <h2>MSG Admin</h2>
+                <p>FUT Minna</p>
+            </div>
+
         </div>
 
-        <div class="card">
-            <h3>Departments</h3>
-            <p class="number" id="departmentCount">—</p>
-            <p>MSG departments</p>
+        <p class="nav-heading">MAIN WORKSPACE</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="dashboard.html" class="active">
+                <span class="nav-icon">⌂</span>
+                Dashboard
+            </a>
+
+            <a href="Applications.html">
+                <span class="nav-icon">📋</span>
+                Applications
+            </a>
+
+            <a href="Officers.html">
+                <span class="nav-icon">👥</span>
+                Officers
+            </a>
+
+            <a href="Activities.html">
+                <span class="nav-icon">📅</span>
+                Activities
+            </a>
+
+            <a href="Announcements.html">
+                <span class="nav-icon">📢</span>
+                Announcements
+            </a>
+
+            <a href="Gallery.html">
+                <span class="nav-icon">🖼️</span>
+                Gallery
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p class="nav-heading">WEBSITE</p>
+
+            <a href="../index.html">↗ View Public Website</a>
+            <a href="../members/">↗ Members Portal</a>
         </div>
 
-        <div class="card">
-            <h3>Activities</h3>
-            <p class="number" id="activityCount">—</p>
-            <p>Published activities</p>
-        </div>
+    </aside>
 
-        <div class="card">
-            <h3>Announcements</h3>
-            <p class="number" id="announcementCount">—</p>
-            <p>Published announcements</p>
-        </div>
+    <!-- MAIN DASHBOARD -->
 
-    </section>
+    <div class="main-area">
 
-    <p class="status" id="statusMessage">
-        Connecting to MSG database...
-    </p>
+        <header class="topbar">
 
-</main>
+            <div>
+                <h2>Administration Dashboard</h2>
+                <p>MSG FUT Minna · Executive Workspace</p>
+            </div>
 
-<footer>
-    Official MSG Administration Portal
-</footer>
+            <div class="topbar-right">
+
+                <span class="admin-badge">
+                    ● Secure Administration
+                </span>
+
+                <button class="logout-button" id="logoutButton">
+                    Logout ↗
+                </button>
+
+            </div>
+
+        </header>
+
+        <main>
+
+            <section class="welcome-banner">
+
+                <p class="welcome-label">
+                    OFFICIAL ADMINISTRATION WORKSPACE
+                </p>
+
+                <h1>
+                    Welcome, <span id="adminName">Administrator</span>
+                </h1>
+
+                <p>
+                    Manage the digital administration of the
+                    Muslim Students Guard, Federal University
+                    of Technology, Minna.
+                </p>
+
+                <span class="welcome-role" id="adminRole">
+                    Verifying administrator...
+                </span>
+
+            </section>
+
+            <section>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Organisation Overview</h2>
+                        <p>Live records from the MSG database</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <h3>Officers</h3>
+                            <span class="stat-icon">👥</span>
+                        </div>
+
+                        <div class="stat-number" id="officerCount">—</div>
+                        <p class="stat-description">Registered officer records</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <h3>Departments</h3>
+                            <span class="stat-icon">🏛️</span>
+                        </div>
+
+                        <div class="stat-number" id="departmentCount">—</div>
+                        <p class="stat-description">MSG departments</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <h3>Activities</h3>
+                            <span class="stat-icon">📅</span>
+                        </div>
+
+                        <div class="stat-number" id="activityCount">—</div>
+                        <p class="stat-description">Activity records</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <h3>Announcements</h3>
+                            <span class="stat-icon">📢</span>
+                        </div>
+
+                        <div class="stat-number" id="announcementCount">—</div>
+                        <p class="stat-description">Announcement records</p>
+                    </article>
+
+                </div>
+
+            </section>
+
+            <section>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Management Centre</h2>
+                        <p>Access the main administrative functions</p>
+                    </div>
+                </div>
+
+                <div class="management-grid">
+
+                    <article class="management-card">
+                        <div class="management-icon">📋</div>
+                        <h3>Membership Applications</h3>
+                        <p>Review applications, verify identities and manage membership approval.</p>
+                        <a class="management-link" href="Applications.html">
+                            Manage Applications →
+                        </a>
+                    </article>
+
+                    <article class="management-card">
+                        <div class="management-icon">👥</div>
+                        <h3>Officers Directory</h3>
+                        <p>Manage the public executive and officer directory.</p>
+                        <a class="management-link" href="Officers.html">
+                            Manage Officers →
+                        </a>
+                    </article>
+
+                    <article class="management-card">
+                        <div class="management-icon">📅</div>
+                        <h3>Activities</h3>
+                        <p>Manage and publish MSG programmes and activities.</p>
+                        <a class="management-link" href="Activities.html">
+                            Manage Activities →
+                        </a>
+                    </article>
+
+                    <article class="management-card">
+                        <div class="management-icon">📢</div>
+                        <h3>Announcements</h3>
+                        <p>Create and manage official website announcements.</p>
+                        <a class="management-link" href="Announcements.html">
+                            Manage Announcements →
+                        </a>
+                    </article>
+
+                    <article class="management-card">
+                        <div class="management-icon">🖼️</div>
+                        <h3>Gallery</h3>
+                        <p>Manage photographs and visual records displayed on the public website.</p>
+                        <a class="management-link" href="Gallery.html">
+                            Manage Gallery →
+                        </a>
+                    </article>
+
+                </div>
+
+            </section>
+
+            <div class="status-panel">
+                <span class="status-dot" id="statusDot"></span>
+                <p id="statusMessage">
+                    Connecting securely to the MSG database...
+                </p>
+            </div>
+
+        </main>
+
+        <footer class="footer">
+            Official MSG Administration Portal<br>
+            © 2026 Muslim Students Guard, FUT Minna
+        </footer>
+
+    </div>
+
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -210,9 +819,12 @@ const client = window.supabase.createClient(
 );
 
 async function loadDashboard() {
+
     const status = document.getElementById("statusMessage");
+    const statusDot = document.getElementById("statusDot");
 
     try {
+
         const { data: sessionData, error: sessionError } =
             await client.auth.getSession();
 
@@ -230,17 +842,21 @@ async function loadDashboard() {
                 .eq("id", user.id)
                 .single();
 
-        if (profileError || !profile || profile.role !== "super_admin") {
+        if (
+            profileError ||
+            !profile ||
+            profile.role !== "super_admin"
+        ) {
             await client.auth.signOut();
             window.location.replace("index.html");
             return;
         }
 
         document.getElementById("adminName").textContent =
-            profile.full_name;
+            profile.full_name || "Administrator";
 
         document.getElementById("adminRole").textContent =
-            "Super Administrator";
+            "✦ Super Administrator";
 
         const tables = [
             ["officers", "officerCount"],
@@ -249,7 +865,10 @@ async function loadDashboard() {
             ["announcements", "announcementCount"]
         ];
 
+        let failedCounts = false;
+
         for (const [table, elementId] of tables) {
+
             const { count, error } = await client
                 .from(table)
                 .select("*", {
@@ -258,23 +877,56 @@ async function loadDashboard() {
                 });
 
             if (!error) {
-                document.getElementById(elementId).textContent = count;
+                document.getElementById(elementId).textContent =
+                    count ?? 0;
             } else {
-                document.getElementById(elementId).textContent = "Unavailable";
+                document.getElementById(elementId).textContent =
+                    "Unavailable";
+
+                failedCounts = true;
             }
         }
 
-        status.textContent = "MSG database connected successfully.";
+        if (failedCounts) {
+            status.textContent =
+                "Dashboard loaded, but some statistics could not be retrieved. Check database permissions.";
+
+            statusDot.style.background = "#d6a83e";
+
+        } else {
+            status.textContent =
+                "MSG database connected successfully. Dashboard records are up to date.";
+
+            statusDot.style.background = "#299d60";
+        }
 
     } catch (error) {
-        status.textContent = "Unable to load dashboard. Please sign in again.";
+
+        status.textContent =
+            "Unable to load dashboard. Please sign in again.";
+
+        statusDot.style.background = "#c94c43";
     }
 }
 
 document.getElementById("logoutButton").addEventListener(
     "click",
     async function() {
-        await client.auth.signOut();
+
+        const button = this;
+        button.disabled = true;
+        button.textContent = "Logging out...";
+
+        const { error } = await client.auth.signOut();
+
+        if (error) {
+            button.disabled = false;
+            button.textContent = "Logout ↗";
+            document.getElementById("statusMessage").textContent =
+                "Logout could not be completed. Please try again.";
+            return;
+        }
+
         window.location.replace("index.html");
     }
 );
