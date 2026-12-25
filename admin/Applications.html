@@ -365,6 +365,8 @@ async function updateIdentityVerification(applicationId) {
 
 async function createMemberAccount(applicationId) {
 
+async function createMemberAccount(applicationId) {
+
     const confirmed = confirm(
         "Create a member account and send an invitation " +
         "to this applicant?"
@@ -372,15 +374,69 @@ async function createMemberAccount(applicationId) {
 
     if (!confirmed) return;
 
-    const { data, error } =
-        await supabaseClient.functions.invoke(
-            "create-member-account",
-            {
-                body: {
-                    application_id: applicationId
+    try {
+        const { data, error } =
+            await supabaseClient.functions.invoke(
+                "create-member-account",
+                {
+                    body: {
+                        application_id: applicationId
+                    }
+                }
+            );
+
+        if (error) {
+            console.error("Account creation error:", error);
+
+            let detailedMessage = error.message;
+
+            if (error.context) {
+                try {
+                    const response = await error.context.json();
+
+                    detailedMessage =
+                        response.error ||
+                        response.message ||
+                        detailedMessage;
+                } catch (parseError) {
+                    console.error(
+                        "Could not read server response:",
+                        parseError
+                    );
                 }
             }
+
+            alert(
+                "Account creation failed:\n\n" +
+                detailedMessage
+            );
+
+            return;
+        }
+
+        if (!data || !data.success) {
+            alert(
+                data?.error ||
+                "Member account creation failed."
+            );
+            return;
+        }
+
+        alert(
+            "Member account created and invitation sent successfully."
         );
+
+        await loadApplications();
+
+    } catch (error) {
+        console.error("Unexpected account creation error:", error);
+
+        alert(
+            "Unexpected error: " + error.message
+        );
+    }
+}
+
 
     if (error) {
         console.error(error);
