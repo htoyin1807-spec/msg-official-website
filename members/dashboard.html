@@ -3,78 +3,465 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MSG Member Dashboard</title>
+
+    <title>MSG Members Dashboard | FUT Minna</title>
+
+    <meta name="theme-color" content="#063d2e">
+    <meta name="description" content="Official MSG FUT Minna Members Dashboard.">
+
     <link rel="stylesheet" href="../style.css">
+
+    <style>
+        :root {
+            --green: #063d2e;
+            --green-light: #0b6247;
+            --gold: #d5b46a;
+            --cream: #f7f8f3;
+            --text: #26352e;
+            --muted: #738078;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--cream);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .topbar {
+            background: var(--green);
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 23px;
+            letter-spacing: 1px;
+        }
+
+        .brand p {
+            margin: 6px 0 0;
+            color: #dce9e2;
+            font-size: 13px;
+        }
+
+        .portal-label {
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(125deg, #063d2e, #0b6247);
+            color: white;
+            border-radius: 22px;
+            padding: 42px 35px;
+            box-shadow: 0 12px 35px rgba(6, 61, 46, 0.13);
+        }
+
+        .welcome::after {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border: 1px solid rgba(213, 180, 106, 0.25);
+            border-radius: 50%;
+            right: -75px;
+            top: -95px;
+            box-shadow: 0 0 0 25px rgba(213, 180, 106, 0.04),
+                        0 0 0 55px rgba(213, 180, 106, 0.03);
+        }
+
+        .welcome-tag {
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .welcome h2 {
+            font-size: clamp(25px, 5vw, 37px);
+            margin: 15px 0 12px;
+        }
+
+        .welcome p {
+            color: #e1eee7;
+            max-width: 600px;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .welcome-email {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 30px;
+            font-size: 13px;
+            color: #fff;
+            overflow-wrap: anywhere;
+        }
+
+        .section-heading {
+            margin: 38px 0 20px;
+        }
+
+        .section-heading h2 {
+            color: var(--green);
+            font-size: 23px;
+            margin: 0 0 8px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .workspace {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            border: 1px solid #e6ebe5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            flex-wrap: wrap;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.035);
+        }
+
+        .workspace h3 {
+            color: var(--green);
+            margin: 0 0 10px;
+            font-size: 19px;
+        }
+
+        .workspace p {
+            color: var(--muted);
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 580px;
+        }
+
+        .workspace-button {
+            display: inline-block;
+            background: var(--green);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.25s;
+        }
+
+        .workspace-button:hover {
+            background: var(--green-light);
+            transform: translateY(-2px);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .service-card {
+            background: white;
+            border: 1px solid #e6ebe5;
+            border-radius: 16px;
+            padding: 25px 22px;
+            min-height: 170px;
+            transition: 0.25s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(6, 61, 46, 0.08);
+            border-color: #c8d9ce;
+        }
+
+        .service-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edf5ef;
+            color: var(--green);
+            border-radius: 12px;
+            font-size: 21px;
+            margin-bottom: 17px;
+        }
+
+        .service-card h3 {
+            margin: 0 0 9px;
+            color: var(--green);
+            font-size: 16px;
+        }
+
+        .service-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .membership-note {
+            margin-top: 35px;
+            background: #edf5ef;
+            border-left: 4px solid var(--gold);
+            padding: 19px 22px;
+            border-radius: 8px;
+            color: #355344;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .logout-area {
+            display: flex;
+            justify-content: center;
+            margin: 38px 0;
+        }
+
+        #logout-button {
+            border: 1px solid #b84c4c;
+            background: white;
+            color: #a33434;
+            padding: 13px 28px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        #logout-button:hover {
+            background: #a33434;
+            color: white;
+        }
+
+        #logout-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            background: var(--green);
+            color: #dce9e2;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 12px;
+            line-height: 1.8;
+            border-top: 3px solid var(--gold);
+        }
+
+        .loading {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            text-align: center;
+            color: var(--green);
+            font-size: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 20px 5%;
+            }
+
+            .brand h1 {
+                font-size: 19px;
+            }
+
+            .container {
+                width: 92%;
+                margin: 22px auto;
+            }
+
+            .welcome {
+                padding: 32px 23px;
+            }
+
+            .workspace {
+                padding: 23px;
+            }
+
+            .workspace-button {
+                width: 100%;
+                text-align: center;
+            }
+
+            .section-heading h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
-    <h1>MSG Members' Portal</h1>
-    <p>Muslim Students Guard, FUT Minna</p>
-</header>
+<div id="loading-screen" class="loading">
+    <p>Verifying your membership and preparing your dashboard...</p>
+</div>
 
-<main>
+<div id="dashboard-content" hidden>
 
-    <section>
-    <h2 id="welcome-message">Welcome to the Members' Portal</h2>
-
-    <p>
-        This is your official internal platform for
-        MSG information, announcements and resources.
-    </p>
-</section>
-
-<section>
-    <h2>Departmental Workspace</h2>
-
-    <p>
-        Access your department's announcements, assignments,
-        research work, activities and resources.
-    </p>
-
-    <a href="departments.html"
-       style="display:inline-block;
-       background:#075c38;
-       color:white;
-       padding:12px 20px;
-       border-radius:8px;
-       text-decoration:none;">
-        Open Departmental Workspace
-    </a>
-</section>
-
-    <section>
-        <h2>Member Services</h2>
-
-        <div class="admin-dashboard">
-
-            <div class="admin-card">
-                <h3>Internal Announcements</h3>
-                <p>Access important internal MSG updates.</p>
-            </div>
-
-            <div class="admin-card">
-                <h3>Activities and Programmes</h3>
-                <p>View upcoming MSG activities.</p>
-            </div>
-
-            <div class="admin-card">
-                <h3>Departmental Information</h3>
-                <p>Access authorised departmental information.</p>
-            </div>
-
-            <div class="admin-card">
-                <h3>Member Resources</h3>
-                <p>Access approved documents and resources.</p>
-            </div>
-
+    <header class="topbar">
+        <div class="brand">
+            <h1>Muslim Students Guard</h1>
+            <p>Federal University of Technology, Minna</p>
         </div>
-    </section>
 
-    <button id="logout-button">Sign Out</button>
+        <div class="portal-label">
+            MEMBERS' PORTAL
+        </div>
+    </header>
 
-</main>
+    <main class="container">
+
+        <section class="welcome">
+            <div class="welcome-tag">Official Members' Platform</div>
+
+            <h2 id="welcome-message">
+                Welcome to the Members' Portal
+            </h2>
+
+            <p>
+                Your official internal platform for MSG information,
+                announcements, departmental activities and approved resources.
+                Stay informed, connected and committed to service.
+            </p>
+
+            <div id="member-email" class="welcome-email"></div>
+        </section>
+
+        <section>
+            <div class="section-heading">
+                <h2>Departmental Workspace</h2>
+                <p>
+                    Your central access point for departmental activities
+                    and authorised internal work.
+                </p>
+            </div>
+
+            <div class="workspace">
+                <div>
+                    <h3>Explore Your Department</h3>
+
+                    <p>
+                        Access departmental announcements, assignments,
+                        research work, activities and available resources
+                        through the departmental workspace.
+                    </p>
+                </div>
+
+                <a href="departments.html" class="workspace-button">
+                    Open Departmental Workspace →
+                </a>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-heading">
+                <h2>Member Services</h2>
+                <p>
+                    Important areas of information and resources
+                    available through the MSG Members' Portal.
+                </p>
+            </div>
+
+            <div class="services-grid">
+
+                <div class="service-card">
+                    <div class="service-icon">✦</div>
+                    <h3>Internal Announcements</h3>
+                    <p>
+                        Stay informed about important internal MSG
+                        updates and official communications.
+                    </p>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-icon">◷</div>
+                    <h3>Activities and Programmes</h3>
+                    <p>
+                        Keep track of MSG activities, programmes
+                        and organisational engagements.
+                    </p>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-icon">⌂</div>
+                    <h3>Departmental Information</h3>
+                    <p>
+                        Access authorised departmental information
+                        and relevant organisational updates.
+                    </p>
+                </div>
+
+                <div class="service-card">
+                    <div class="service-icon">▤</div>
+                    <h3>Member Resources</h3>
+                    <p>
+                        Access approved documents, learning materials
+                        and other available member resources.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <div class="membership-note">
+            <strong>Member Notice</strong><br>
+            This portal is intended for authorised MSG members.
+            Please protect your account credentials and use the
+            platform responsibly.
+        </div>
+
+        <div class="logout-area">
+            <button id="logout-button" type="button">
+                Sign Out of Your Account
+            </button>
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        <strong>Muslim Students Guard (MSG)</strong><br>
+        Muslim Students' Society of Nigeria (MSSN)<br>
+        Federal University of Technology, Minna<br><br>
+        © 2026 MSG FUT Minna. All rights reserved.
+    </footer>
+
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -89,40 +476,82 @@ const supabaseClient = window.supabase.createClient(
 
 async function protectMemberDashboard() {
 
-    const { data: { user }, error } =
-        await supabaseClient.auth.getUser();
+    const loadingScreen = document.getElementById("loading-screen");
+    const dashboard = document.getElementById("dashboard-content");
 
-    if (error || !user) {
-        window.location.href = "index.html";
-        return;
-    }
+    try {
 
-    const { data: membership, error: membershipError } =
-        await supabaseClient
+        const {
+            data: { user },
+            error
+        } = await supabaseClient.auth.getUser();
+
+        if (error || !user) {
+            window.location.replace("index.html");
+            return;
+        }
+
+        const {
+            data: membership,
+            error: membershipError
+        } = await supabaseClient
             .from("member_accounts")
             .select("is_active")
             .eq("user_id", user.id)
             .maybeSingle();
 
-    if (membershipError || !membership || !membership.is_active) {
-        await supabaseClient.auth.signOut();
-        window.location.href = "index.html";
-        return;
+        if (
+            membershipError ||
+            !membership ||
+            membership.is_active !== true
+        ) {
+            await supabaseClient.auth.signOut();
+            window.location.replace("index.html");
+            return;
+        }
+
+        document.getElementById("welcome-message").textContent =
+            "Welcome, MSG Member";
+
+        document.getElementById("member-email").textContent =
+            user.email || "Verified MSG Member";
+
+        loadingScreen.style.display = "none";
+        dashboard.hidden = false;
+
+    } catch (error) {
+
+        console.error("Dashboard verification error:", error);
+
+        loadingScreen.textContent =
+            "Unable to verify your membership. Please refresh the page or sign in again.";
+
     }
-
-    document.getElementById("welcome-message").textContent =
-        "Welcome, " + (user.email || "MSG Member");
 }
-
-protectMemberDashboard();
 
 document.getElementById("logout-button")
 .addEventListener("click", async function() {
 
-    await supabaseClient.auth.signOut();
-    window.location.href = "index.html";
+    const button = this;
+
+    button.disabled = true;
+    button.textContent = "Signing Out...";
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        button.disabled = false;
+        button.textContent = "Sign Out of Your Account";
+        alert("Unable to sign out. Please try again.");
+        return;
+    }
+
+    window.location.replace("index.html");
 
 });
+
+protectMemberDashboard();
 </script>
+
 </body>
 </html>
