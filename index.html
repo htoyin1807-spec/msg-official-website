@@ -4,606 +4,1722 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MSG Official Website</title>
+
+    <meta name="theme-color" content="#064e3b">
+    <meta name="description" content="Official website of the Muslim Students Guard, MSSN, Federal University of Technology Minna.">
+
+    <title>Muslim Students Guard | FUT Minna</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --green: #07533e;
+            --dark-green: #032f25;
+            --deep-green: #021f19;
+            --gold: #d7b45a;
+            --light-gold: #f5e9c7;
+            --cream: #fbfaf6;
+            --white: #ffffff;
+            --text: #24352e;
+            --muted: #718078;
+            --border: #e7ece8;
+            --shadow: 0 15px 45px rgba(3, 47, 37, .09);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--cream);
+            color: var(--text);
+            font-family: "DM Sans", Arial, sans-serif;
+            line-height: 1.7;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            max-width: 100%;
+        }
+
+        .site-header {
+            background: linear-gradient(120deg, var(--deep-green), var(--green));
+            color: white;
+            padding: 24px 18px 35px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .site-header::before,
+        .site-header::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(215, 180, 90, .18);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .site-header::before {
+            top: -145px;
+            left: -65px;
+        }
+
+        .site-header::after {
+            bottom: -170px;
+            right: -65px;
+        }
+
+        .brand-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 0 auto 19px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-frame {
+            width: 88px;
+            height: 88px;
+            padding: 9px;
+            background: white;
+            border: 2px solid var(--gold);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+            transition: transform .25s ease;
+        }
+
+        .logo-frame:hover {
+            transform: translateY(-5px);
+        }
+
+        .logo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .brand-label {
+            color: #f3dfaa;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .site-header h1 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: clamp(29px, 5vw, 48px);
+            line-height: 1.2;
+            margin: 8px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .site-header .subtitle {
+            margin: 5px 0;
+            color: #e3eee8;
+            font-size: 15px;
+        }
+
+        .site-header .slogan {
+            color: var(--gold);
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-top: 14px;
+            font-size: 14px;
+        }
+
+        .main-nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, .97);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .04);
+        }
+
+        .nav-inner {
+            max-width: 1250px;
+            margin: auto;
+            padding: 12px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .main-nav a {
+            display: inline-block;
+            color: var(--dark-green);
+            padding: 9px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .main-nav a:hover {
+            background: #edf5ef;
+            color: var(--green);
+        }
+
+        .main-nav .nav-apply {
+            background: var(--green);
+            color: white;
+            padding: 10px 18px;
+        }
+
+        .main-nav .nav-apply:hover {
+            background: var(--dark-green);
+            color: white;
+        }
+
+        .hero {
+            min-height: 510px;
+            padding: 95px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(215,180,90,.15), transparent 30%),
+                radial-gradient(circle at 85% 80%, rgba(255,255,255,.08), transparent 28%),
+                linear-gradient(135deg, #021f19, #07533e 65%, #0b6248);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 850px;
+            position: relative;
+            z-index: 1;
+            animation: rise .8s ease both;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            padding: 8px 17px;
+            border: 1px solid rgba(215,180,90,.6);
+            border-radius: 30px;
+            color: #f2d98e;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .hero h2 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: clamp(38px, 7vw, 67px);
+            line-height: 1.13;
+            margin: 25px 0 18px;
+        }
+
+        .hero h2 span {
+            color: var(--gold);
+        }
+
+        .hero p {
+            max-width: 680px;
+            margin: 0 auto;
+            color: #e0ebe5;
+            font-size: 17px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 800;
+            transition: .25s ease;
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: var(--deep-green);
+        }
+
+        .btn-gold:hover {
+            background: #ebce7c;
+            transform: translateY(-3px);
+        }
+
+        .btn-outline {
+            border: 1px solid rgba(255,255,255,.7);
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background: white;
+            color: var(--green);
+        }
+
+        .quick-values {
+            background: white;
+            max-width: 1050px;
+            margin: -35px auto 25px;
+            position: relative;
+            z-index: 2;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 22px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            text-align: center;
+            gap: 12px;
+        }
+
+        .value-item {
+            padding: 10px;
+            border-right: 1px solid var(--border);
+        }
+
+        .value-item:last-child {
+            border-right: none;
+        }
+
+        .value-item strong {
+            display: block;
+            color: var(--green);
+            font-size: 16px;
+        }
+
+        .value-item span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .section {
+            padding: 75px 22px;
+            scroll-margin-top: 80px;
+        }
+
+        .section-inner {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .section-heading {
+            text-align: center;
+            max-width: 750px;
+            margin: 0 auto 38px;
+        }
+
+        .eyebrow {
+            color: #a17c2d;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .section-heading h2 {
+            font-family: "Playfair Display", Georgia, serif;
+            color: var(--dark-green);
+            font-size: clamp(29px, 4vw, 42px);
+            line-height: 1.25;
+            margin: 9px 0 12px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .about-layout {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .about-copy h3 {
+            color: var(--green);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 25px;
+        }
+
+        .about-copy p {
+            color: #65746c;
+        }
+
+        .about-highlight {
+            background: linear-gradient(145deg, var(--dark-green), var(--green));
+            color: white;
+            padding: 32px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-bottom: 5px solid var(--gold);
+        }
+
+        .about-highlight h3 {
+            color: var(--gold);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 25px;
+            margin-top: 0;
+        }
+
+        .about-highlight p {
+            color: #e2eee7;
+        }
+
+        .value-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 20px;
+        }
+
+        .value-pills span {
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.17);
+            border-radius: 30px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .history-section {
+            background: #f0f5f0;
+        }
+
+        .history-card {
+            background: white;
+            padding: 30px;
+            border-radius: var(--radius);
+            border-left: 5px solid var(--gold);
+            box-shadow: var(--shadow);
+        }
+
+        .history-card h3 {
+            color: var(--green);
+            font-family: "Playfair Display", Georgia, serif;
+        }
+
+        .history-card p {
+            color: #65746c;
+        }
+
+        .department-grid,
+        .leadership-grid,
+        .activity-grid,
+        .contact-grid,
+        .membership-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .info-card {
+            background: white;
+            padding: 27px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 8px 25px rgba(3,47,37,.04);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow);
+        }
+
+        .card-symbol {
+            width: 49px;
+            height: 49px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-gold);
+            color: var(--green);
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 17px;
+        }
+
+        .info-card h3 {
+            color: var(--green);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 21px;
+            margin: 0 0 10px;
+        }
+
+        .info-card p,
+        .info-card li {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .info-card ul {
+            padding-left: 19px;
+        }
+
+        .leadership-section {
+            background: #f0f5f0;
+        }
+
+        .leadership-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .leadership-card {
+            background: white;
+            padding: 23px;
+            border-radius: 14px;
+            border-left: 4px solid var(--gold);
+        }
+
+        .leadership-card h3 {
+            color: var(--green);
+            margin: 0 0 7px;
+        }
+
+        .leadership-card p {
+            color: var(--muted);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .updates-section {
+            background: white;
+        }
+
+        .dynamic-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .announcement-card,
+        .activity-card,
+        .public-gallery-card,
+        .executive-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(3,47,37,.05);
+        }
+
+        .announcement-card h3,
+        .activity-card h3,
+        .public-gallery-card h3,
+        .executive-card h3 {
+            color: var(--green);
+            margin-top: 0;
+        }
+
+        .announcement-card p,
+        .activity-card p,
+        .public-gallery-card p,
+        .executive-card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .announcement-card small {
+            color: #a17c2d;
+            font-weight: 700;
+        }
+
+        .activity-card img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .gallery-section {
+            background: #f0f5f0;
+        }
+
+        .public-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .public-gallery-card {
+            padding: 0;
+        }
+
+        .public-gallery-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .public-gallery-card h3,
+        .public-gallery-card p {
+            margin-left: 17px;
+            margin-right: 17px;
+        }
+
+        .public-gallery-card h3 {
+            margin-top: 15px;
+        }
+
+        .executive-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .executive-card {
+            text-align: center;
+        }
+
+        .executive-card img {
+            width: 115px;
+            height: 115px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--light-gold);
+            margin-bottom: 12px;
+        }
+
+        .membership-section {
+            background: linear-gradient(130deg, var(--deep-green), var(--green));
+            color: white;
+        }
+
+        .membership-section .section-heading h2 {
+            color: white;
+        }
+
+        .membership-section .section-heading p {
+            color: #d6e4dc;
+        }
+
+        .membership-grid .info-card {
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.15);
+        }
+
+        .membership-grid .info-card h3 {
+            color: var(--gold);
+        }
+
+        .membership-grid .info-card p,
+        .membership-grid .info-card li {
+            color: #e0ebe5;
+        }
+
+        .membership-action {
+            text-align: center;
+            margin-top: 35px;
+        }
+
+        .contact-section {
+            background: white;
+        }
+
+        .contact-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .contact-card {
+            padding: 24px;
+            background: var(--cream);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .contact-card h3 {
+            color: var(--green);
+        }
+
+        .contact-card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .site-footer {
+            background: var(--deep-green);
+            color: white;
+            text-align: center;
+            padding: 45px 20px 25px;
+        }
+
+        .site-footer h2 {
+            font-family: "Playfair Display", Georgia, serif;
+            color: var(--gold);
+        }
+
+        .site-footer p {
+            color: #d4e1da;
+            font-size: 14px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 22px 0;
+        }
+
+        .footer-links a {
+            color: #e6d39b;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,.13);
+            padding-top: 18px;
+            margin-top: 25px;
+            color: #aebfb5;
+            font-size: 12px;
+        }
+
+        .loading-message {
+            text-align: center;
+            color: var(--muted);
+            padding: 25px;
+            background: white;
+            border-radius: 14px;
+            border: 1px dashed #cbd8cf;
+            grid-column: 1 / -1;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 45px;
+            height: 45px;
+            background: var(--gold);
+            color: var(--deep-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            box-shadow: var(--shadow);
+            z-index: 900;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 850px) {
+            .department-grid,
+            .dynamic-grid,
+            .public-gallery-grid,
+            .executive-grid,
+            .contact-grid,
+            .membership-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .about-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .site-header {
+                padding: 20px 12px 28px;
+            }
+
+            .brand-logos {
+                gap: 9px;
+            }
+
+            .logo-frame {
+                width: 75px;
+                height: 75px;
+                padding: 7px;
+                border-radius: 14px;
+            }
+
+            .brand-label {
+                font-size: 8px;
+            }
+
+            .site-header h1 {
+                font-size: 29px;
+            }
+
+            .site-header .subtitle {
+                font-size: 12px;
+            }
+
+            .nav-inner {
+                gap: 3px;
+                padding: 8px 5px;
+            }
+
+            .main-nav a {
+                font-size: 11px;
+                padding: 7px 8px;
+            }
+
+            .main-nav .nav-apply {
+                padding: 8px 11px;
+            }
+
+            .hero {
+                min-height: 450px;
+                padding: 75px 18px;
+            }
+
+            .hero h2 {
+                font-size: 40px;
+            }
+
+            .hero p {
+                font-size: 15px;
+            }
+
+            .quick-values {
+                margin: -20px 13px 10px;
+                grid-template-columns: repeat(2, 1fr);
+                padding: 13px;
+            }
+
+            .value-item {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .value-item:nth-child(3),
+            .value-item:nth-child(4) {
+                border-bottom: none;
+            }
+
+            .section {
+                padding: 55px 16px;
+            }
+
+            .department-grid,
+            .leadership-grid,
+            .dynamic-grid,
+            .public-gallery-grid,
+            .executive-grid,
+            .activity-grid,
+            .contact-grid,
+            .membership-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-card,
+            .history-card {
+                padding: 22px;
+            }
+
+            .public-gallery-card img {
+                height: 220px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <header>
-        <div class="logo-container">
-            <img src="IMG-20261221-WA0001.jpg" alt="FUT Minna Logo">
-            <img src="IMG-20261221-WA0002.jpg" alt="MSSN Logo">
-            <img src="IMG-20261221-WA0000.jpg" alt="MSG Logo">
+<header class="site-header" id="home">
+
+    <div class="brand-logos">
+
+        <div>
+            <div class="logo-frame">
+                <img src="IMG-20261221-WA0001.jpg"
+                     alt="Federal University of Technology Minna logo">
+            </div>
+            <div class="brand-label">FUT MINNA</div>
         </div>
 
-        <h1>Muslim Students Guard</h1>
-        <h2>Muslim Students' Society of Nigeria (MSSN)</h2>
-        <p>Federal University of Technology, Minna</p>
-    </header>
-    
-<nav>
-    <a href="#home">Home</a>
-    <a href="#about">About Us</a>
-    <a href="#history">Our History</a>
-    <a href="#departments">Departments</a>
-    <a href="#leadership">Leadership</a>
-    <a href="#announcements">Announcements</a>
-    <a href="#activities">Activities</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#executives">Executive Leadership</a>
-    <a href="#contact">Contact</a>
-    
-<li><a href="#membership">Membership</a></li>
-
-</nav>
-
-    <main>
-
-        <section id="home">
-            <h2>Welcome to MSG</h2>
-            <p>Welcome to the official website of the Muslim Students Guard, FUT Minna.</p>
-            <p>Kalimatullah Hiya Ulya.</p>
-        </section>
-
-        <section id="about">
-            <h2>About the Muslim Students Guard</h2>
-
-            <p>The Muslim Students Guard (MSG) is an organisation operating within the Muslim Students' Society of Nigeria (MSSN), Federal University of Technology, Minna.</p>
-
-            <p>MSG is committed to promoting discipline, responsibility, service, unity and the welfare of Muslim students.</p>
-
-            <h3>Our Vision</h3>
-            <p>To develop disciplined, responsible, service-oriented Muslim students who contribute positively to the Ummah and society.</p>
-
-            <h3>Our Mission</h3>
-            <p>To promote discipline, organisation, cooperation, preparedness and responsible service among members.</p>
-
-            <h3>Our Core Values</h3>
-            <ul>
-                <li>Discipline</li>
-                <li>Integrity</li>
-                <li>Responsibility</li>
-                <li>Unity</li>
-                <li>Service</li>
-                <li>Respect</li>
-            </ul>
-        </section>
-
-        
-<section id="history">
-
-    <h2>Our History and Founding</h2>
-
-    <p>
-        The Muslim Students Guard (MSG), Federal University
-        of Technology, Minna, emerged during the 2003/2004
-        period under the leadership of Dr. Sulaiman Zubair,
-        who was then the Ameer of MSSN FUT Minna.
-    </p>
-
-    <h3>The Beginning</h3>
-
-    <p>
-        According to the first-hand account of Dr. Sulaiman
-        Zubair, MSG did not begin through a formal inauguration
-        or launching ceremony. It emerged informally following
-        a campus incident involving a proposed Students' Union
-        Government programme at Bittus Sawa Square, Bosso.
-    </p>
-
-    <p>
-        Following this development, a small group of dedicated
-        brothers was selected to meet regularly. These meetings
-        provided an avenue for gathering, processing and
-        communicating information about campus occurrences.
-    </p>
-
-    <h3>Early Structure and Responsibilities</h3>
-
-    <p>
-        In its earliest stage, MSG operated primarily as an
-        intelligence-oriented body. Its major activities
-        centred on meetings, observing campus developments
-        and submitting reports through its Wakeel to the
-        MSSN Ameer.
-    </p>
-
-    <p>
-        The first Wakeel was the late Abdulkadir. Membership
-        was initially based on observation and recognition
-        of individuals who demonstrated commitment,
-        dedication and responsibility.
-    </p>
-
-    <h3>Growth and Development</h3>
-
-    <p>
-        Over the years, MSG gradually developed beyond its
-        original intelligence-oriented responsibilities.
-        It expanded its organisational structure, introduced
-        uniforms and structured training, and assumed broader
-        responsibilities within the Muslim student community.
-    </p>
-
-    <h3>The Founding Legacy</h3>
-
-    <p>
-        The founding spirit of MSG rests upon discipline,
-        patience, humility, integrity and responsibility.
-        Members are expected to regard MSG as an Amanah
-        (trust) and demonstrate good character through
-        their conduct and service.
-    </p>
-
-    <p>
-        As emphasised by Dr. Sulaiman Zubair, MSG should
-        not be understood merely as a security-oriented
-        organisation, but also as a platform for leadership,
-        guidance and Da'wah through exemplary conduct.
-    </p>
-
-    <h3>Our Enduring Principle</h3>
-
-    <p>
-        Service to Allah, Service to the Ummah.
-    </p>
-
-</section>
-     
-<section id="departments">
-
-    <h2>Our Departments</h2>
-
-    <p>
-        MSG operates through three departments, each
-        contributing to the organisation's objectives,
-        institutional responsibilities and service to
-        the Muslim student community.
-    </p>
-
-    <div class="department-container">
-
-        <div class="department-card">
-            <h3>Combat Department</h3>
-
-            <p>
-                The Combat Department focuses on discipline,
-                physical preparedness, teamwork and
-                organised support during approved MSG
-                activities.
-            </p>
-
-            <h4>Key Responsibilities</h4>
-
-            <ul>
-                <li>Promoting discipline and teamwork.</li>
-                <li>Supporting orderly arrangements at events.</li>
-                <li>Participating in approved training.</li>
-                <li>Encouraging responsible conduct.</li>
-            </ul>
+        <div>
+            <div class="logo-frame">
+                <img src="IMG-20261221-WA0002.jpg"
+                     alt="MSSN logo">
+            </div>
+            <div class="brand-label">MSSN</div>
         </div>
 
-        <div class="department-card">
-            <h3>Intelligence Department</h3>
-
-            <p>
-                The Intelligence Department supports
-                institutional awareness through responsible
-                information gathering, verification,
-                documentation and reporting.
-            </p>
-
-            <h4>Key Responsibilities</h4>
-
-            <ul>
-                <li>Observing relevant campus developments.</li>
-                <li>Verifying information before reporting.</li>
-                <li>Preparing departmental reports.</li>
-                <li>Maintaining appropriate confidentiality.</li>
-                <li>Providing recommendations to leadership.</li>
-            </ul>
-        </div>
-
-        <div class="department-card">
-            <h3>Medical Department</h3>
-
-            <p>
-                The Medical Department promotes health,
-                safety and well-being during MSG activities
-                and other approved gatherings.
-            </p>
-
-            <h4>Key Responsibilities</h4>
-
-            <ul>
-                <li>Promoting health and safety awareness.</li>
-                <li>Supporting basic first-aid arrangements within competence.</li>
-                <li>Identifying situations requiring professional medical assistance.</li>
-                <li>Supporting emergency preparedness.</li>
-            </ul>
+        <div>
+            <div class="logo-frame">
+                <img src="IMG-20261221-WA0000.jpg"
+                     alt="MSG official logo">
+            </div>
+            <div class="brand-label">MSG</div>
         </div>
 
     </div>
 
-</section>
+    <h1>Muslim Students Guard</h1>
 
-<section id="leadership">
-
-    <h2>Leadership and Organisational Structure</h2>
-
-    <p>
-        The Muslim Students Guard operates under the
-        constitutional authority of the MSSN FUTMINNA
-        Executive Council, with its leadership and
-        administrative responsibilities guided by the
-        Training and Doctrines of MSG (TRADOC).
-    </p>
-
-    <h3>Supreme Leadership</h3>
-
-    <div class="leadership-container">
-
-        <div class="leadership-card">
-            <h3>Ameer</h3>
-            <p>
-                The head of MSSN and Commander-in-Chief
-                of MSG, assisted by the Na'ibaan.
-            </p>
-        </div>
-
-        <div class="leadership-card">
-            <h3>Wakeel</h3>
-            <p>
-                The Commanding Officer responsible for
-                the day-to-day leadership, administration
-                and coordination of MSG.
-            </p>
-        </div>
-
-    </div>
-
-    <h3>Deputy and Wing Leadership</h3>
-
-    <div class="leadership-container">
-
-        <div class="leadership-card">
-            <h3>Naibul Wakeel</h3>
-            <p>
-                Serves as Deputy Commanding Officer and
-                coordinates the affairs of the assigned
-                campus unit.
-            </p>
-        </div>
-
-        <div class="leadership-card">
-            <h3>Wakeelah</h3>
-            <p>
-                Coordinates and leads the female wing
-                of MSG and oversees its activities.
-            </p>
-        </div>
-
-    </div>
-
-    <h3>Principal Officers</h3>
-
-    <div class="leadership-container">
-
-        <div class="leadership-card">
-            <h3>Adjutant</h3>
-            <p>
-                Responsible for records, communication,
-                logistics and inventory administration.
-            </p>
-        </div>
-
-        <div class="leadership-card">
-            <h3>Training Officer</h3>
-            <p>
-                Heads the Combat Department and
-                coordinates member training,
-                recruitment and orientation.
-            </p>
-        </div>
-
-        <div class="leadership-card">
-            <h3>Intelligence Officer</h3>
-            <p>
-                Heads the Intelligence Department and
-                coordinates information documentation,
-                verification and reporting.
-            </p>
-        </div>
-
-        <div class="leadership-card">
-            <h3>Medical Officer</h3>
-            <p>
-                Heads the Medical Department and
-                coordinates member welfare,
-                health awareness and medical support.
-            </p>
-        </div>
-
-        <div class="leadership-card">
-            <h3>Account Officer</h3>
-            <p>
-                Responsible for MSG financial records,
-                budgeting and expenditure monitoring.
-            </p>
-        </div>
-
-    </div>
-
-    <h3>Authority and Accountability</h3>
-
-    <p>
-        All MSG officers and members are expected to
-        operate within the established chain of command,
-        uphold accountability and discharge their
-        responsibilities in accordance with the
-        TRADOC and MSSN FUTMINNA Society Bye-Law.
-    </p>
-
-    <p>
-        Authority within MSG must always be exercised
-        responsibly, with integrity, humility and
-        respect for Islamic principles.
-    </p>
-
-    <p>
-        <strong>Leadership is an Amanah (Trust).</strong>
-    </p>
-
-</section>
-
- <section id="announcements">
-
-    <h2>Official Announcements</h2>
-
-    <p>
-        Stay informed about official notices, important
-        updates and announcements from the Muslim
-        Students Guard, FUT Minna.
-    </p>
-
-    <div id="public-announcements-container">
-        <p>Loading announcements...</p>
-    </div>
-
- </section>
-        
-<section id="activities">
-
-    <h2>Our Activities and Programmes</h2>
-
-    <p>
-        The Muslim Students Guard carries out various
-        responsibilities in support of MSSN FUTMINNA
-        programmes, the Muslim student community and
-        the general welfare of members.
-    </p>
-
-    <div class="activity-container">
-
-        <div class="activity-card">
-            <h3>Weekly Activities</h3>
-            <p>MSG participates in regular activities organised by the Society, contributing to orderliness and responsible service.</p>
-            <ul>
-                <li>Jumu'ah service support.</li>
-                <li>Support during weekly Islamic lectures.</li>
-                <li>Member training and development.</li>
-                <li>Member welfare and coordination.</li>
-            </ul>
-        </div>
-
-        <div class="activity-card">
-            <h3>Annual Society Programmes</h3>
-            <p>MSG supports major programmes organised by MSSN FUTMINNA through approved arrangements and assigned responsibilities.</p>
-            <ul>
-                <li>Annual orientation programmes.</li>
-                <li>Public lectures.</li>
-                <li>Da'wah Week activities.</li>
-                <li>Qur'an Musabaqah.</li>
-                <li>Other approved Society programmes.</li>
-            </ul>
-        </div>
-
-        <div class="activity-card">
-            <h3>Special Assignments</h3>
-            <p>MSG may undertake additional assignments authorised by the appropriate Society leadership.</p>
-            <ul>
-                <li>Approved special Society assignments.</li>
-                <li>Support during exceptional campus events.</li>
-                <li>Coordination with relevant university authorities.</li>
-                <li>Other authorised responsibilities.</li>
-            </ul>
-        </div>
-
-        <div class="activity-card">
-            <h3>Training and Development</h3>
-            <p>MSG encourages continuous development through structured programmes designed to improve members' discipline, knowledge and sense of responsibility.</p>
-            <ul>
-                <li>Physical fitness and personal development.</li>
-                <li>Medical awareness.</li>
-                <li>Islamic education and orientation.</li>
-                <li>Teamwork and organisational discipline.</li>
-            </ul>
-        </div>
-
-    </div>
-
-    <div class="dynamic-activities">
-        <h2>Latest MSG Activities</h2>
-        <p>Explore recent programmes, events and activities organised or supported by MSG.</p>
-
-        <div id="public-activities-container">
-            <p>Loading latest activities...</p>
-        </div>
-    </div>
-
-    <h3>Our Commitment</h3>
-
-    <p>
-        Every MSG activity is intended to promote
-        responsible service, discipline, cooperation,
-        good character and the welfare of the Ummah.
-    </p>
-
-</section>
-
-<section id="gallery">
-
-    <h2>MSG Gallery</h2>
-
-    <p>
-        Welcome to the official gallery of the Muslim
-        Students Guard, FUT Minna. Explore selected
-        photographs documenting our programmes,
-        activities and institutional journey.
-    </p>
-
-    <div id="public-gallery-container">
-        <p>Loading gallery photographs...</p>
-    </div>
-
-</section>
-
-<section id="executives">
-
-    <h2>MSG Executive Leadership</h2>
-
-    <p>
-        Meet the officers entrusted with the leadership,
-        administration and coordination of the Muslim
-        Students Guard, Federal University of Technology,
-        Minna.
-    </p>
-
-    <div id="executive-container"
-         class="executive-container">
-
-        <p>Loading executive officers...</p>
-
-    </div>
-
-</section>
-
-<section id="membership">
-    <h2>Membership and Recruitment</h2>
-
-    <p>
-        The Muslim Students Guard welcomes interested and committed
-        Muslim students of the Federal University of Technology, Minna,
-        who are willing to contribute to the service, discipline and
-        development of the Muslim student community.
-    </p>
-
-    <div class="membership-container">
-
-        <div class="membership-card">
-            <h3>Eligibility</h3>
-            <p>
-                Interested students should be members of the Muslim
-                Students' Society of Nigeria (MSSN), FUT Minna, and
-                demonstrate commitment to the values and objectives
-                of MSG.
-            </p>
-        </div>
-
-        <div class="membership-card">
-            <h3>Expectations</h3>
-            <ul>
-                <li>Discipline and responsibility.</li>
-                <li>Respect for leadership and constituted authority.</li>
-                <li>Commitment to teamwork and service.</li>
-                <li>Willingness to learn and participate in approved activities.</li>
-                <li>Upholding Islamic values and good conduct.</li>
-            </ul>
-        </div>
-
-        <div class="membership-card">
-            <h3>Enquiries and Registration</h3>
-            <p>
-                Students interested in joining MSG may contact the
-                appropriate MSG leadership for information about
-                registration and the recruitment process.
-            </p>
-            <p>
-                Membership enquiries are subject to the established
-                procedures of the organisation.
-            </p>
-        </div>
-
-    </div>
-</section>
-    
-<section id="contact">
-    <h2>Contact Us</h2>
-
-    <p>
-        For official enquiries, collaboration and information
-        about the Muslim Students Guard, FUT Minna, please
-        contact the appropriate MSG leadership.
-    </p>
-
-    <div class="contact-container">
-
-        <div class="contact-card">
-            <h3>Organisation</h3>
-            <p>Muslim Students Guard (MSG)</p>
-            <p>Muslim Students' Society of Nigeria (MSSN)</p>
-            <p>Federal University of Technology, Minna</p>
-        </div>
-
-        <div class="contact-card">
-            <h3>Official Enquiries</h3>
-            <p>Wakeel (Commanding Officer)</p>
-            <p>Naibul Wakeel (Deputy Commanding Officer)</p>
-            <p>Appropriate Departmental Officers</p>
-        </div>
-
-        <div class="contact-card">
-            <h3>Our Commitment</h3>
-            <p>
-                Discipline, integrity, unity, responsibility
-                and service to the Muslim student community.
-            </p>
-        </div>
-
-    </div>
-</section>
-
-<footer>
-    <h3>Muslim Students Guard (MSG)</h3>
-
-    <p>
+    <p class="subtitle">
         Muslim Students' Society of Nigeria (MSSN)
-        <br>
+    </p>
+
+    <p class="subtitle">
         Federal University of Technology, Minna
     </p>
 
+    <p class="slogan">KALIMATULLAH HIYA ULYA</p>
+
+</header>
+
+
+<nav class="main-nav">
+    <div class="nav-inner">
+
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#departments">Departments</a>
+        <a href="#leadership">Leadership</a>
+        <a href="#announcements">Updates</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#executives">Executives</a>
+        <a href="#contact">Contact</a>
+
+        <a class="nav-apply"
+           href="membership-registration.html">
+            Apply for Membership
+        </a>
+
+    </div>
+</nav>
+
+
+<main>
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <span class="hero-tag">
+                Official MSG FUT Minna Website
+            </span>
+
+            <h2>
+                Discipline. Integrity.
+                <span>Service.</span>
+            </h2>
+
+            <p>
+                Welcome to the Muslim Students Guard, FUT Minna.
+                A platform committed to developing responsible,
+                disciplined and service-oriented Muslim students.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="membership-registration.html"
+                   class="btn btn-gold">
+                    Apply for Membership
+                </a>
+
+                <a href="#about"
+                   class="btn btn-outline">
+                    Discover MSG
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CORE VALUES -->
+
+    <div class="quick-values">
+
+        <div class="value-item">
+            <strong>Discipline</strong>
+            <span>Responsible conduct</span>
+        </div>
+
+        <div class="value-item">
+            <strong>Integrity</strong>
+            <span>Honesty and trust</span>
+        </div>
+
+        <div class="value-item">
+            <strong>Unity</strong>
+            <span>Working together</span>
+        </div>
+
+        <div class="value-item">
+            <strong>Service</strong>
+            <span>Commitment to others</span>
+        </div>
+
+    </div>
+
+
+    <!-- ABOUT -->
+
+    <section class="section" id="about">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Who We Are</span>
+                <h2>About the Muslim Students Guard</h2>
+                <p>
+                    Understanding our identity, purpose and
+                    commitment to responsible service.
+                </p>
+            </div>
+
+            <div class="about-layout">
+
+                <div class="about-copy">
+
+                    <h3>Our Identity</h3>
+
+                    <p>
+                        The Muslim Students Guard (MSG) is an
+                        organisation operating within the Muslim
+                        Students' Society of Nigeria (MSSN),
+                        Federal University of Technology, Minna.
+                    </p>
+
+                    <p>
+                        MSG is committed to promoting discipline,
+                        responsibility, service, unity and the
+                        welfare of Muslim students.
+                    </p>
+
+                    <h3>Our Vision</h3>
+
+                    <p>
+                        To develop disciplined, responsible and
+                        service-oriented Muslim students who
+                        contribute positively to the Ummah
+                        and society.
+                    </p>
+
+                    <h3>Our Mission</h3>
+
+                    <p>
+                        To promote discipline, organisation,
+                        cooperation, preparedness and responsible
+                        service among members.
+                    </p>
+
+                </div>
+
+                <div class="about-highlight">
+
+                    <h3>Our Core Values</h3>
+
+                    <p>
+                        Our values guide our conduct, decisions
+                        and commitment to the Muslim student
+                        community.
+                    </p>
+
+                    <div class="value-pills">
+                        <span>Discipline</span>
+                        <span>Integrity</span>
+                        <span>Responsibility</span>
+                        <span>Unity</span>
+                        <span>Service</span>
+                        <span>Respect</span>
+                        <span>Humility</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- HISTORY -->
+
+    <section class="section history-section" id="history">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Our Journey</span>
+                <h2>Our History and Founding</h2>
+                <p>
+                    Remembering the beginnings and principles
+                    that shaped the organisation.
+                </p>
+            </div>
+
+            <div class="history-card">
+
+                <h3>The Beginning</h3>
+
+                <p>
+                    The Muslim Students Guard, Federal University
+                    of Technology, Minna, emerged during the
+                    2003/2004 period under the leadership of
+                    Dr. Sulaiman Zubair, who was then the Ameer
+                    of MSSN FUT Minna.
+                </p>
+
+                <p>
+                    According to the first-hand account of
+                    Dr. Sulaiman Zubair, MSG did not begin through
+                    a formal inauguration or launching ceremony.
+                    It emerged informally following a campus
+                    incident involving a proposed Students'
+                    Union Government programme.
+                </p>
+
+                <h3>Early Structure and Responsibilities</h3>
+
+                <p>
+                    In its earliest stage, MSG operated primarily
+                    as an intelligence-oriented body. Its major
+                    activities centred on meetings, observing
+                    campus developments and submitting reports
+                    through its Wakeel to the MSSN Ameer.
+                </p>
+
+                <p>
+                    The first Wakeel was the late Abdulkadir.
+                    Membership was initially based on observation
+                    and recognition of individuals who demonstrated
+                    commitment, dedication and responsibility.
+                </p>
+
+                <h3>Growth and Development</h3>
+
+                <p>
+                    Over the years, MSG gradually developed beyond
+                    its original responsibilities. It expanded its
+                    organisational structure, introduced uniforms
+                    and structured training, and assumed broader
+                    responsibilities within the Muslim student
+                    community.
+                </p>
+
+                <h3>Our Founding Legacy</h3>
+
+                <p>
+                    The founding spirit of MSG rests upon
+                    discipline, patience, humility, integrity
+                    and responsibility. Members are expected
+                    to regard MSG as an Amanah (trust) and
+                    demonstrate good character through their
+                    conduct and service.
+                </p>
+
+                <p>
+                    MSG is also a platform for leadership,
+                    guidance and Da'wah through exemplary conduct.
+                </p>
+
+                <h3>Our Enduring Principle</h3>
+
+                <p><strong>Service to Allah. Service to the Ummah.</strong></p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- DEPARTMENTS -->
+
+    <section class="section" id="departments">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Our Structure</span>
+                <h2>Our Departments</h2>
+                <p>
+                    Three departments working together in support
+                    of the organisation's objectives and service
+                    to the Muslim student community.
+                </p>
+            </div>
+
+            <div class="department-grid">
+
+                <article class="info-card">
+
+                    <div class="card-symbol">C</div>
+
+                    <h3>Combat Department</h3>
+
+                    <p>
+                        The Combat Department focuses on discipline,
+                        physical preparedness, teamwork and
+                        organised support during approved MSG
+                        activities.
+                    </p>
+
+                    <ul>
+                        <li>Promoting discipline and teamwork.</li>
+                        <li>Supporting orderly event arrangements.</li>
+                        <li>Participating in approved training.</li>
+                        <li>Encouraging responsible conduct.</li>
+                    </ul>
+
+                </article>
+
+
+                <article class="info-card">
+
+                    <div class="card-symbol">I</div>
+
+                    <h3>Intelligence Department</h3>
+
+                    <p>
+                        The Intelligence Department supports
+                        institutional awareness through responsible
+                        information gathering, verification,
+                        documentation and reporting.
+                    </p>
+
+                    <ul>
+                        <li>Observing relevant campus developments.</li>
+                        <li>Verifying information before reporting.</li>
+                        <li>Preparing departmental reports.</li>
+                        <li>Maintaining appropriate confidentiality.</li>
+                        <li>Providing recommendations to leadership.</li>
+                    </ul>
+
+                </article>
+
+
+                <article class="info-card">
+
+                    <div class="card-symbol">M</div>
+
+                    <h3>Medical Department</h3>
+
+                    <p>
+                        The Medical Department promotes health,
+                        safety and well-being during MSG activities
+                        and other approved gatherings.
+                    </p>
+
+                    <ul>
+                        <li>Promoting health and safety awareness.</li>
+                        <li>Supporting basic first aid within competence.</li>
+                        <li>Recognising the need for professional medical assistance.</li>
+                        <li>Supporting emergency preparedness.</li>
+                    </ul>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- LEADERSHIP STRUCTURE -->
+
+    <section class="section leadership-section" id="leadership">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Organisation and Governance</span>
+                <h2>Leadership and Accountability</h2>
+                <p>
+                    Leadership within MSG is an Amanah and
+                    must be exercised with integrity, humility
+                    and responsibility.
+                </p>
+            </div>
+
+            <div class="leadership-grid">
+
+                <article class="leadership-card">
+                    <h3>Ameer</h3>
+                    <p>
+                        The head of MSSN and Commander-in-Chief
+                        of MSG, assisted by the Na'ibaan.
+                    </p>
+                </article>
+
+                <article class="leadership-card">
+                    <h3>Wakeel</h3>
+                    <p>
+                        Responsible for the day-to-day leadership,
+                        administration and coordination of MSG.
+                    </p>
+                </article>
+
+                <article class="leadership-card">
+                    <h3>Naibul Wakeel</h3>
+                    <p>
+                        Serves as Deputy Commanding Officer and
+                        coordinates assigned organisational affairs.
+                    </p>
+                </article>
+
+                <article class="leadership-card">
+                    <h3>Wakeelah</h3>
+                    <p>
+                        Coordinates and leads the female wing
+                        of MSG and oversees its activities.
+                    </p>
+                </article>
+
+                <article class="leadership-card">
+                    <h3>Adjutant</h3>
+                    <p>
+                        Responsible for records, communication,
+                        logistics and inventory administration.
+                    </p>
+                </article>
+
+                <article class="leadership-card">
+                    <h3>Departmental Officers</h3>
+                    <p>
+                        Coordinate their respective departments
+                        and support the effective discharge of
+                        assigned responsibilities.
+                    </p>
+                </article>
+
+            </div>
+
+            <div style="text-align:center; margin-top:28px;">
+                <p>
+                    All officers and members are expected to
+                    uphold accountability and operate within
+                    the established organisational structure.
+                </p>
+                <strong style="color:#07533e;">
+                    Leadership is an Amanah (Trust).
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ANNOUNCEMENTS -->
+
+    <section class="section updates-section" id="announcements">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Stay Informed</span>
+                <h2>Official Announcements</h2>
+                <p>
+                    Important public notices and updates
+                    from the Muslim Students Guard.
+                </p>
+            </div>
+
+            <div id="public-announcements-container"
+                 class="dynamic-grid">
+
+                <p class="loading-message">
+                    Loading announcements...
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ACTIVITIES -->
+
+    <section class="section" id="activities">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Our Programmes</span>
+                <h2>Activities and Development</h2>
+                <p>
+                    Opportunities for learning, cooperation,
+                    development and responsible service.
+                </p>
+            </div>
+
+            <div class="activity-grid">
+
+                <article class="info-card">
+                    <div class="card-symbol">01</div>
+                    <h3>Society Support</h3>
+                    <p>
+                        Supporting approved MSSN programmes,
+                        Islamic lectures and other Society
+                        activities through responsible service.
+                    </p>
+                </article>
+
+                <article class="info-card">
+                    <div class="card-symbol">02</div>
+                    <h3>Member Development</h3>
+                    <p>
+                        Encouraging personal development,
+                        Islamic education, teamwork and
+                        organisational discipline.
+                    </p>
+                </article>
+
+                <article class="info-card">
+                    <div class="card-symbol">03</div>
+                    <h3>Health and Welfare</h3>
+                    <p>
+                        Promoting health awareness, member
+                        welfare and appropriate safety
+                        arrangements at approved activities.
+                    </p>
+                </article>
+
+            </div>
+
+            <div style="margin-top:55px;">
+
+                <div class="section-heading">
+                    <span class="eyebrow">Recent Updates</span>
+                    <h2>Latest MSG Activities</h2>
+                    <p>
+                        Explore recently published programmes
+                        and activities.
+                    </p>
+                </div>
+
+                <div id="public-activities-container"
+                     class="dynamic-grid">
+
+                    <p class="loading-message">
+                        Loading latest activities...
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- GALLERY -->
+
+    <section class="section gallery-section" id="gallery">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Moments and Memories</span>
+                <h2>MSG Gallery</h2>
+                <p>
+                    Selected photographs documenting our
+                    programmes, activities and institutional journey.
+                </p>
+            </div>
+
+            <div id="public-gallery-container">
+
+                <p class="loading-message">
+                    Loading gallery photographs...
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- LIVE EXECUTIVES -->
+
+    <section class="section" id="executives">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Those Entrusted to Serve</span>
+                <h2>MSG Executive Leadership</h2>
+                <p>
+                    Meet the officers entrusted with leadership,
+                    administration and coordination of MSG FUT Minna.
+                </p>
+            </div>
+
+            <div id="executive-container"
+                 class="executive-grid">
+
+                <p class="loading-message">
+                    Loading executive officers...
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MEMBERSHIP -->
+
+    <section class="section membership-section" id="membership">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Become Part of the Community</span>
+                <h2>Membership and Recruitment</h2>
+                <p>
+                    Interested and committed Muslim students
+                    of FUT Minna can submit an application
+                    for consideration.
+                </p>
+            </div>
+
+            <div class="membership-grid">
+
+                <article class="info-card">
+                    <h3>Eligibility</h3>
+                    <p>
+                        Applicants should be Muslim students
+                        of the Federal University of Technology,
+                        Minna, and meet the organisation's
+                        membership requirements.
+                    </p>
+                </article>
+
+                <article class="info-card">
+                    <h3>Our Expectations</h3>
+                    <ul>
+                        <li>Discipline and responsibility.</li>
+                        <li>Respect for constituted authority.</li>
+                        <li>Commitment to teamwork and service.</li>
+                        <li>Willingness to learn.</li>
+                        <li>Good character and conduct.</li>
+                    </ul>
+                </article>
+
+                <article class="info-card">
+                    <h3>Application and Review</h3>
+                    <p>
+                        Applicants must provide accurate
+                        information. Every application is
+                        subject to administrative review
+                        and identity verification.
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="membership-action">
+
+                <h3>Ready to Apply?</h3>
+
+                <p>
+                    Begin your membership application
+                    through the official registration portal.
+                </p>
+
+                <a href="membership-registration.html"
+                   class="btn btn-gold">
+                    Open Membership Registration
+                </a>
+
+                <p style="font-size:12px; margin-top:17px; color:#d6e4dc;">
+                    Submitting an application does not automatically
+                    grant membership approval or Members Portal access.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CONTACT -->
+
+    <section class="section contact-section" id="contact">
+
+        <div class="section-inner">
+
+            <div class="section-heading">
+                <span class="eyebrow">Get in Touch</span>
+                <h2>Contact MSG FUT Minna</h2>
+                <p>
+                    For official enquiries and information,
+                    contact the appropriate MSG leadership.
+                </p>
+            </div>
+
+            <div class="contact-grid">
+
+                <article class="contact-card">
+                    <h3>Organisation</h3>
+                    <p>Muslim Students Guard (MSG)</p>
+                    <p>
+                        Muslim Students' Society of Nigeria (MSSN)
+                    </p>
+                    <p>
+                        Federal University of Technology, Minna
+                    </p>
+                </article>
+
+                <article class="contact-card">
+                    <h3>Official Enquiries</h3>
+                    <p>Wakeel</p>
+                    <p>Naibul Wakeel</p>
+                    <p>Appropriate Departmental Officers</p>
+                </article>
+
+                <article class="contact-card">
+                    <h3>Our Commitment</h3>
+                    <p>
+                        Discipline, integrity, unity,
+                        responsibility and service to the
+                        Muslim student community.
+                    </p>
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="site-footer">
+
+    <h2>Muslim Students Guard</h2>
+
     <p>
-        Discipline | Integrity | Unity | Service
+        Muslim Students' Society of Nigeria (MSSN)
     </p>
 
     <p>
-        &copy; 2026 Muslim Students Guard, FUT Minna.
-        All Rights Reserved.
+        Federal University of Technology, Minna
     </p>
+
+    <p style="color:#d7b45a; font-weight:800;">
+        KALIMATULLAH HIYA ULYA
+    </p>
+
+    <div class="footer-links">
+
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#departments">Departments</a>
+        <a href="#gallery">Gallery</a>
+        <a href="membership-registration.html">
+            Membership Registration
+        </a>
+
+    </div>
+
+    <div class="footer-bottom">
+
+        <p>
+            Discipline | Integrity | Unity | Service
+        </p>
+
+        <p>
+            &copy; 2026 Muslim Students Guard, FUT Minna.
+            All Rights Reserved.
+        </p>
+
+    </div>
+
 </footer>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<a href="#home" class="back-to-top" aria-label="Back to top">
+    ↑
+</a>
+
+
+<!-- SUPABASE LIVE CONNECTIONS -->
 
 <script>
-const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+const SUPABASE_URL =
+    "https://gddthfilkpslygnljsxo.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+
+
+// 1. EXECUTIVE LEADERSHIP
 
 async function loadExecutives() {
 
@@ -627,7 +1743,7 @@ async function loadExecutives() {
     if (error) {
         container.textContent =
             "Unable to load executive officers.";
-        console.error(error);
+        console.error("Executive loading error:", error);
         return;
     }
 
@@ -641,7 +1757,7 @@ async function loadExecutives() {
 
     data.forEach(officer => {
 
-        const card = document.createElement("div");
+        const card = document.createElement("article");
         card.className = "executive-card";
 
         const name = document.createElement("h3");
@@ -655,35 +1771,21 @@ async function loadExecutives() {
             [officer.programme, officer.level]
             .filter(Boolean).join(", ");
 
-        
-const photo = document.createElement("img");
-
-if (officer.photo_url) {
-    photo.src = officer.photo_url;
-    photo.alt = officer.full_name;
-    photo.style.width = "120px";
-    photo.style.height = "120px";
-    photo.style.objectFit = "cover";
-    photo.style.borderRadius = "50%";
-    photo.style.margin = "0 auto 15px";
-    photo.style.display = "block";
-} else {
-    photo.style.display = "none";
-}
-
         const campus = document.createElement("p");
         campus.textContent = officer.campus || "";
 
-        card.appendChild(photo);
         card.appendChild(name);
         card.appendChild(position);
         card.appendChild(programme);
         card.appendChild(campus);
 
         container.appendChild(card);
+
     });
 }
 
+
+// 2. PUBLIC ACTIVITIES
 
 async function loadPublicActivities() {
 
@@ -698,21 +1800,23 @@ async function loadPublicActivities() {
         .order("created_at", { ascending: false });
 
     if (error) {
-        container.textContent = "Unable to load activities.";
-        console.error(error);
+        container.textContent =
+            "Unable to load activities.";
+        console.error("Activities loading error:", error);
         return;
     }
 
     container.innerHTML = "";
 
     if (!data || data.length === 0) {
-        container.textContent = "No recent activities available.";
+        container.textContent =
+            "No recent activities available.";
         return;
     }
 
     data.forEach(activity => {
 
-        const card = document.createElement("div");
+        const card = document.createElement("article");
         card.className = "activity-card";
 
         const title = document.createElement("h3");
@@ -724,33 +1828,40 @@ async function loadPublicActivities() {
         card.appendChild(title);
 
         if (activity.image_url) {
+
             const image = document.createElement("img");
             image.src = activity.image_url;
             image.alt = activity.title;
-            image.style.width = "100%";
-            image.style.maxHeight = "250px";
-            image.style.objectFit = "cover";
+            image.loading = "lazy";
+
             card.appendChild(image);
         }
 
         card.appendChild(description);
 
         if (activity.event_date) {
+
             const date = document.createElement("p");
             date.textContent = "Date: " + activity.event_date;
+
             card.appendChild(date);
         }
 
         if (activity.location) {
+
             const location = document.createElement("p");
             location.textContent = "Location: " + activity.location;
+
             card.appendChild(location);
         }
 
         container.appendChild(card);
+
     });
 }
 
+
+// 3. PUBLIC ANNOUNCEMENTS
 
 async function loadPublicAnnouncements() {
 
@@ -765,30 +1876,33 @@ async function loadPublicAnnouncements() {
         .order("created_at", { ascending: false });
 
     if (error) {
-        container.innerHTML = "<p>Unable to load announcements.</p>";
-        console.error(error);
-        return;
-    }
-
-    if (!data || data.length === 0) {
-        container.innerHTML = "<p>No announcements available at the moment.</p>";
+        container.textContent =
+            "Unable to load announcements.";
+        console.error("Announcements loading error:", error);
         return;
     }
 
     container.innerHTML = "";
 
+    if (!data || data.length === 0) {
+        container.textContent =
+            "No announcements available at the moment.";
+        return;
+    }
+
     data.forEach(item => {
 
-        const card = document.createElement("div");
+        const card = document.createElement("article");
         card.className = "announcement-card";
 
         const title = document.createElement("h3");
         title.textContent = item.title;
 
         const content = document.createElement("p");
-        content.textContent = item.content;
+        content.textContent = item.content || "";
 
         const date = document.createElement("small");
+
         date.textContent = item.published_at
             ? new Date(item.published_at).toLocaleDateString()
             : new Date(item.created_at).toLocaleDateString();
@@ -803,6 +1917,8 @@ async function loadPublicAnnouncements() {
 }
 
 
+// 4. PUBLIC GALLERY
+
 async function loadPublicGallery() {
 
     const container = document.getElementById(
@@ -816,38 +1932,47 @@ async function loadPublicGallery() {
         .order("created_at", { ascending: false });
 
     if (error) {
-        container.textContent = "Unable to load gallery photographs.";
-        console.error(error);
-        return;
-    }
-
-    if (!data || data.length === 0) {
-        container.textContent = "No gallery photographs available.";
+        container.textContent =
+            "Unable to load gallery photographs.";
+        console.error("Gallery loading error:", error);
         return;
     }
 
     container.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        container.textContent =
+            "No gallery photographs available.";
+        return;
+    }
 
     const grid = document.createElement("div");
     grid.className = "public-gallery-grid";
 
     data.forEach(item => {
 
-        const card = document.createElement("div");
+        const card = document.createElement("article");
         card.className = "public-gallery-card";
 
-        const image = document.createElement("img");
-        image.src = item.image_url;
-        image.alt = item.title;
-        image.loading = "lazy";
+        if (item.image_url) {
+
+            const image = document.createElement("img");
+            image.src = item.image_url;
+            image.alt = item.title || "MSG gallery photograph";
+            image.loading = "lazy";
+
+            card.appendChild(image);
+        }
 
         const title = document.createElement("h3");
-        title.textContent = item.title;
+        title.textContent = item.title || "MSG Activity";
 
         const description = document.createElement("p");
         description.textContent = item.description || "";
 
-        card.append(image, title, description);
+        card.appendChild(title);
+        card.appendChild(description);
+
         grid.appendChild(card);
 
     });
@@ -855,13 +1980,14 @@ async function loadPublicGallery() {
     container.appendChild(grid);
 }
 
+
+// LOAD ALL FOUR LIVE DATA SECTIONS
+
+loadExecutives();
+loadPublicActivities();
+loadPublicAnnouncements();
 loadPublicGallery();
 
-    loadPublicAnnouncements();
-    
-loadPublicActivities();
-
-    loadExecutives();
 </script>
 
 </body>
