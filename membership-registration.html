@@ -423,9 +423,7 @@
             console.error("Application submission error:", error);
 
             formMessage.textContent =
-                "We could not submit your application. Please check " +
-                "your details and try again. If the problem continues, " +
-                "contact MSG administration.";
+    "Submission error: " + error.message;
 
             formMessage.className = "error";
 
