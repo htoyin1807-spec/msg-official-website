@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>MSG Membership Applications</title>
-
     <link rel="stylesheet" href="../style.css">
 
     <style>
@@ -54,10 +54,6 @@
 
         .application-card .account-button {
             background: #176b3a;
-        }
-
-        .status-label {
-            font-weight: bold;
         }
 
         #page-message {
@@ -123,32 +119,45 @@ const pageMessage =
 
 async function protectApplicationsPage() {
 
-    const { data: { user }, error } =
-        await supabaseClient.auth.getUser();
+    try {
+        const {
+            data: { user },
+            error
+        } = await supabaseClient.auth.getUser();
 
-    if (error || !user) {
-        window.location.href = "index.html";
-        return;
+        if (error || !user) {
+            window.location.href = "index.html";
+            return;
+        }
+
+        const { data: profile, error: profileError } =
+            await supabaseClient
+                .from("profiles")
+                .select("role")
+                .eq("id", user.id)
+                .maybeSingle();
+
+        if (
+            profileError ||
+            !profile ||
+            !["super_admin", "admin"].includes(profile.role)
+        ) {
+            pageMessage.textContent =
+                "Administrator access could not be verified.";
+
+            await supabaseClient.auth.signOut();
+            window.location.href = "index.html";
+            return;
+        }
+
+        await loadApplications();
+
+    } catch (error) {
+        console.error("Access verification error:", error);
+
+        pageMessage.textContent =
+            "Unable to verify administrator access.";
     }
-
-    const { data: profile, error: profileError } =
-        await supabaseClient
-            .from("profiles")
-            .select("role")
-            .eq("id", user.id)
-            .maybeSingle();
-
-    if (
-        profileError ||
-        !profile ||
-        !["super_admin", "admin"].includes(profile.role)
-    ) {
-        await supabaseClient.auth.signOut();
-        window.location.href = "index.html";
-        return;
-    }
-
-    await loadApplications();
 }
 
 
@@ -165,9 +174,9 @@ async function loadApplications() {
         console.error("Application loading error:", error);
 
         pageMessage.textContent =
-            "Unable to load applications. Check administrator permissions.";
+            "Unable to load applications. " + error.message;
 
-        container.textContent = error.message;
+        container.textContent = "";
         return;
     }
 
@@ -200,11 +209,16 @@ async function loadApplications() {
 
         function addDetail(label, value) {
             const paragraph = document.createElement("p");
+
             paragraph.textContent =
                 label + ": " +
-                (value === null || value === undefined || value === ""
-                    ? "Not provided"
-                    : value);
+                (
+                    value === null ||
+                    value === undefined ||
+                    value === ""
+                        ? "Not provided"
+                        : value
+                );
 
             details.appendChild(paragraph);
         }
@@ -217,7 +231,6 @@ async function loadApplications() {
         addDetail("Academic Level", application.level);
         addDetail("Additional Message", application.message);
         addDetail("Submitted", application.created_at);
-
         addDetail("Status", application.status);
 
         addDetail(
@@ -237,7 +250,7 @@ async function loadApplications() {
         verifyButton.disabled =
             application.identity_verified === true;
 
-        verifyButton.addEventListener("click", function() {
+        verifyButton.addEventListener("click", () => {
             updateIdentityVerification(application.id);
         });
 
@@ -249,7 +262,7 @@ async function loadApplications() {
         approveButton.disabled =
             application.status === "approved";
 
-        approveButton.addEventListener("click", function() {
+        approveButton.addEventListener("click", () => {
             updateApplicationStatus(application.id, "approved");
         });
 
@@ -262,7 +275,7 @@ async function loadApplications() {
         rejectButton.disabled =
             application.status === "rejected";
 
-        rejectButton.addEventListener("click", function() {
+        rejectButton.addEventListener("click", () => {
             updateApplicationStatus(application.id, "rejected");
         });
 
@@ -277,8 +290,11 @@ async function loadApplications() {
             application.status !== "approved" ||
             application.identity_verified !== true;
 
-        createAccountButton.addEventListener("click", function() {
-            createMemberAccount(application.id);
+        createAccountButton.addEventListener("click", () => {
+            createMemberAccount(
+                application.id,
+                createAccountButton
+            );
         });
 
         card.append(
@@ -291,7 +307,6 @@ async function loadApplications() {
         );
 
         container.appendChild(card);
-
     });
 }
 
@@ -314,7 +329,7 @@ async function updateApplicationStatus(
         .eq("id", applicationId);
 
     if (error) {
-        console.error(error);
+        console.error("Status update error:", error);
 
         alert(
             "Unable to update application status: " +
@@ -345,7 +360,7 @@ async function updateIdentityVerification(applicationId) {
         .eq("id", applicationId);
 
     if (error) {
-        console.error(error);
+        console.error("Identity verification error:", error);
 
         alert(
             "Unable to verify applicant identity: " +
@@ -363,9 +378,10 @@ async function updateIdentityVerification(applicationId) {
 }
 
 
-async function createMemberAccount(applicationId) {
-
-async function createMemberAccount(applicationId) {
+async function createMemberAccount(
+    applicationId,
+    button
+) {
 
     const confirmed = confirm(
         "Create a member account and send an invitation " +
@@ -374,95 +390,95 @@ async function createMemberAccount(applicationId) {
 
     if (!confirmed) return;
 
+    button.disabled = true;
+    button.textContent = "Creating Account...";
+
     try {
-        const { data, error } =
-            await supabaseClient.functions.invoke(
-                "create-member-account",
-                {
-                    body: {
-                        application_id: applicationId
-                    }
+
+        const {
+            data,
+            error
+        } = await supabaseClient.functions.invoke(
+            "create-member-account",
+            {
+                body: {
+                    application_id: applicationId
                 }
-            );
+            }
+        );
 
         if (error) {
-            console.error("Account creation error:", error);
 
-            let detailedMessage = error.message;
+            console.error(
+                "Account creation error:",
+                error
+            );
+
+            let message = error.message ||
+                "The account creation request failed.";
 
             if (error.context) {
                 try {
-                    const response = await error.context.json();
+                    const response =
+                        await error.context.json();
 
-                    detailedMessage =
+                    message =
                         response.error ||
                         response.message ||
-                        detailedMessage;
+                        message;
+
                 } catch (parseError) {
                     console.error(
-                        "Could not read server response:",
+                        "Response parsing error:",
                         parseError
                     );
                 }
             }
 
             alert(
-                "Account creation failed:\n\n" +
-                detailedMessage
+                "ACCOUNT CREATION FAILED\n\n" + message
             );
 
             return;
         }
 
         if (!data || !data.success) {
+
             alert(
-                data?.error ||
-                "Member account creation failed."
+                "ACCOUNT CREATION FAILED\n\n" +
+                (
+                    data?.error ||
+                    "The server did not confirm account creation."
+                )
             );
+
             return;
         }
 
         alert(
-            "Member account created and invitation sent successfully."
+            "Member account created successfully.\n\n" +
+            "An invitation has been requested for the applicant's email."
         );
 
         await loadApplications();
 
     } catch (error) {
-        console.error("Unexpected account creation error:", error);
 
-        alert(
-            "Unexpected error: " + error.message
-        );
-    }
-}
-
-
-    if (error) {
-        console.error(error);
-
-        alert(
-            "Unable to create member account. " +
-            "Please check administrator access."
+        console.error(
+            "Unexpected account creation error:",
+            error
         );
 
-        return;
-    }
-
-    if (!data || !data.success) {
         alert(
-            data?.error ||
-            "Member account creation failed."
+            "UNEXPECTED ERROR\n\n" +
+            (error.message || "Please try again.")
         );
 
-        return;
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Create Member Account";
     }
-
-    alert(
-        "Member account created and invitation sent successfully."
-    );
-
-    await loadApplications();
 }
 
 
