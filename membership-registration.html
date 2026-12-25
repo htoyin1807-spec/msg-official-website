@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Membership Registration | MSG FUT Minna</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --green: #064e3b;
+            --deep-green: #022c22;
+            --gold: #d6ad48;
+            --light: #f5f8f5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--light);
+            color: #24332d;
+            font-family: Arial, sans-serif;
+        }
+
+        .reg-header {
+            background: linear-gradient(120deg, var(--deep-green), var(--green));
+            color: white;
+            padding: 25px 18px;
+            text-align: center;
+        }
+
+        .logo-box {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 15px;
+            padding: 9px;
+            background: white;
+            border: 3px solid var(--gold);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .reg-header h1 {
+            margin: 8px 0;
+            font-size: 25px;
+        }
+
+        .reg-header p {
+            margin: 5px 0;
+            color: #e4eee9;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 35px auto;
+            padding: 0 16px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 8px 35px rgba(0,0,0,.07);
+            border-top: 5px solid var(--gold);
+        }
+
+        .form-card h2 {
+            color: var(--green);
+            margin-top: 0;
+        }
+
+        .intro {
+            color: #66756e;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--deep-green);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5ded9;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #fff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid #a5c9b9;
+            border-color: var(--green);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .required {
+            color: #c0392b;
+        }
+
+        .notice {
+            background: #f0f7f2;
+            border-left: 4px solid var(--green);
+            padding: 14px;
+            border-radius: 7px;
+            line-height: 1.6;
+            font-size: 14px;
+            margin: 20px 0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: var(--green);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: var(--deep-green);
+        }
+
+        .submit-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #formMessage {
+            display: none;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 18px;
+            line-height: 1.5;
+        }
+
+        .success {
+            display: block !important;
+            background: #e8f5e9;
+            color: #14532d;
+        }
+
+        .error {
+            display: block !important;
+            background: #fdecec;
+            color: #991b1b;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 22px;
+            color: var(--green);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 15px;
+            background: var(--deep-green);
+            color: white;
+            margin-top: 45px;
+        }
+
+        @media(max-width: 550px) {
+            .form-card {
+                padding: 20px 16px;
+            }
+
+            .reg-header h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="reg-header">
+
+    <div class="logo-box">
+        <img src="IMG-20261221-WA0000.jpg"
+             alt="MSG Official Logo">
+    </div>
+
+    <h1>Muslim Students Guard</h1>
+    <p>Federal University of Technology, Minna</p>
+    <p>Membership Registration Portal</p>
+
+</header>
+
+<main class="container">
+
+    <section class="form-card">
+
+        <h2>Membership Application</h2>
+
+        <p class="intro">
+            Welcome to the official MSG FUT Minna membership
+            registration page. Complete the form accurately.
+            Your application will be reviewed by the appropriate
+            authorities before membership access is granted.
+        </p>
+
+        <form id="membershipForm">
+
+            <div class="form-group">
+                <label for="full_name">
+                    Full Name <span class="required">*</span>
+                </label>
+                <input type="text" id="full_name"
+                       name="full_name" required
+                       maxlength="150"
+                       autocomplete="name">
+            </div>
+
+            <div class="form-group">
+                <label for="email">
+                    Email Address <span class="required">*</span>
+                </label>
+                <input type="email" id="email"
+                       name="email" required
+                       maxlength="254"
+                       autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone"
+                       name="phone"
+                       maxlength="30"
+                       autocomplete="tel">
+            </div>
+
+            <div class="form-group">
+                <label for="matric_number">
+                    FUT Minna Matriculation Number
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="matric_number"
+                       name="matric_number" required
+                       maxlength="50">
+            </div>
+
+            <div class="form-group">
+                <label for="intake_number">
+                    MSG Intake Number
+                    <span class="required">*</span>
+                </label>
+                <input type="text" id="intake_number"
+                       name="intake_number" required
+                       maxlength="60"
+                       placeholder="e.g. MSG/lightsky027/F003">
+                <small>
+                    Enter your official MSG intake number.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="department">
+                    Preferred Department
+                    <span class="required">*</span>
+                </label>
+                <select id="department" name="department" required>
+                    <option value="">Select Department</option>
+                    <option value="Combat">Combat Department</option>
+                    <option value="Intelligence">Intelligence Department</option>
+                    <option value="Medical">Medical Department</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="level">
+                    Academic Level
+                    <span class="required">*</span>
+                </label>
+                <select id="level" name="level" required>
+                    <option value="">Select Academic Level</option>
+                    <option value="100 Level">100 Level</option>
+                    <option value="200 Level">200 Level</option>
+                    <option value="300 Level">300 Level</option>
+                    <option value="400 Level">400 Level</option>
+                    <option value="500 Level">500 Level</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="message">
+                    Additional Message (Optional)
+                </label>
+                <textarea id="message" name="message"
+                    maxlength="2000"
+                    placeholder="Anything you would like the leadership to know?"></textarea>
+            </div>
+
+            <div class="notice">
+                <strong>Important:</strong>
+                Submitting this form does not automatically make
+                you an active MSG member or grant access to the
+                Members Portal. Applications must first be reviewed,
+                approved and identity-verified. Approved applicants
+                will receive an invitation to access the portal.
+            </div>
+
+            <button type="submit" class="submit-btn"
+                    id="submitButton">
+                Submit Membership Application
+            </button>
+
+            <div id="formMessage" role="status"
+                 aria-live="polite"></div>
+
+        </form>
+
+        <a href="index.html" class="back-link">
+            ← Return to Official Website
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>Muslim Students Guard (MSG)</p>
+    <p>Federal University of Technology, Minna</p>
+    <small>Official Membership Registration Portal</small>
+</footer>
+
+<script>
+    const SUPABASE_URL =
+        "https://gddthfilkpslygnljsxo.supabase.co";
+
+    const SUPABASE_ANON_KEY =
+        "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
+    );
+
+    const form = document.getElementById("membershipForm");
+    const submitButton = document.getElementById("submitButton");
+    const formMessage = document.getElementById("formMessage");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        formMessage.className = "";
+        formMessage.textContent = "";
+
+        const application = {
+            full_name: document.getElementById("full_name").value.trim(),
+            email: document.getElementById("email").value.trim().toLowerCase(),
+            phone: document.getElementById("phone").value.trim() || null,
+            matric_number: document.getElementById("matric_number").value.trim(),
+            intake_number: document.getElementById("intake_number").value.trim(),
+            department: document.getElementById("department").value,
+            level: document.getElementById("level").value,
+            message: document.getElementById("message").value.trim() || null
+        };
+
+        if (Object.values(application).some(
+            value => typeof value === "string" && value.length === 0
+        )) {
+            formMessage.textContent =
+                "Please complete all required fields.";
+            formMessage.className = "error";
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+
+        try {
+            const { error } = await supabaseClient
+                .from("membership_applications")
+                .insert([application]);
+
+            if (error) {
+                throw error;
+            }
+
+            form.reset();
+
+            formMessage.textContent =
+                "Your application has been submitted successfully. " +
+                "It is now awaiting administrative review. " +
+                "Submission does not mean approval or portal access.";
+
+            formMessage.className = "success";
+
+        } catch (error) {
+            console.error("Application submission error:", error);
+
+            formMessage.textContent =
+                "We could not submit your application. Please check " +
+                "your details and try again. If the problem continues, " +
+                "contact MSG administration.";
+
+            formMessage.className = "error";
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent =
+                "Submit Membership Application";
+        }
+    });
+</script>
+
+</body>
+</html>
