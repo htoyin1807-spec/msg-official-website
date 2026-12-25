@@ -1,53 +1,491 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MSG Members Portal</title>
-    <link rel="stylesheet" href="../style.css">
+
+    <title>MSG Members Portal | FUT Minna</title>
+
+    <meta name="theme-color" content="#063d2e">
+    <meta name="description" content="Official MSG FUT Minna Members Portal. Secure access for approved members.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --green: #063d2e;
+            --deep-green: #03291f;
+            --gold: #d6ad55;
+            --cream: #f7f5ed;
+            --white: #ffffff;
+            --muted: #6b7b74;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "DM Sans", sans-serif;
+            background: var(--cream);
+            color: #18372d;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-line {
+            height: 6px;
+            background: linear-gradient(90deg, var(--deep-green), var(--gold), var(--green));
+        }
+
+        header {
+            background:
+                radial-gradient(circle at 85% 15%, rgba(214,173,85,.17), transparent 30%),
+                linear-gradient(135deg, var(--deep-green), var(--green));
+            color: white;
+            padding: 35px 20px 65px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 50%;
+            right: -100px;
+            bottom: -170px;
+        }
+
+        .brand {
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-frame {
+            width: 112px;
+            height: 112px;
+            margin: 0 auto 17px;
+            padding: 7px;
+            background: white;
+            border: 3px solid var(--gold);
+            border-radius: 22px;
+            box-shadow: 0 12px 35px rgba(0,0,0,.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 13px;
+        }
+
+        .brand h1 {
+            font-family: "Playfair Display", serif;
+            font-size: clamp(27px, 5vw, 39px);
+            margin-bottom: 8px;
+            letter-spacing: .3px;
+        }
+
+        .brand p {
+            color: #e4eee8;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .slogan {
+            color: var(--gold) !important;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-top: 7px;
+        }
+
+        .portal-label {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 8px 17px;
+            border: 1px solid rgba(214,173,85,.6);
+            border-radius: 30px;
+            color: #f4d994;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        main {
+            width: 100%;
+            max-width: 1050px;
+            margin: -35px auto 50px;
+            padding: 0 18px;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .login-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 18px 55px rgba(4, 48, 35, .12);
+            border: 1px solid #e8e9df;
+        }
+
+        .welcome-panel {
+            background:
+                radial-gradient(circle at 10% 90%, rgba(214,173,85,.14), transparent 35%),
+                linear-gradient(145deg, #084b37, #03291f);
+            color: white;
+            padding: 55px 38px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .welcome-panel .eyebrow {
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 17px;
+        }
+
+        .welcome-panel h2 {
+            font-family: "Playfair Display", serif;
+            font-size: clamp(27px, 4vw, 38px);
+            line-height: 1.2;
+            margin-bottom: 18px;
+        }
+
+        .welcome-panel p {
+            color: #d8e6de;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .welcome-divider {
+            width: 55px;
+            height: 3px;
+            background: var(--gold);
+            margin: 27px 0;
+            border-radius: 5px;
+        }
+
+        .welcome-note {
+            font-size: 12px !important;
+            color: #f0d99f !important;
+        }
+
+        .form-panel {
+            padding: 48px 38px;
+        }
+
+        .form-heading {
+            margin-bottom: 30px;
+        }
+
+        .form-heading span {
+            color: #a17a2f;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .form-heading h2 {
+            font-family: "Playfair Display", serif;
+            font-size: 30px;
+            color: var(--green);
+            margin: 9px 0;
+        }
+
+        .form-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+            color: #254b3d;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 16px;
+            border: 1px solid #dce4de;
+            border-radius: 10px;
+            background: #fbfcfa;
+            color: #18372d;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: .2s ease;
+        }
+
+        input:focus {
+            border-color: var(--green);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(6,61,46,.09);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: var(--green);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .password-input {
+            padding-right: 65px;
+        }
+
+        .sign-in-button {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 8px;
+            background: linear-gradient(120deg, #07543c, #063526);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(6,61,46,.18);
+            transition: .2s ease;
+        }
+
+        .sign-in-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(6,61,46,.25);
+        }
+
+        .sign-in-button:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #login-message {
+            min-height: 22px;
+            margin-top: 17px;
+            font-size: 13px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #a17a2f;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px 15px;
+            background: #03291f;
+            color: #d7e3dc;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        footer strong {
+            color: var(--gold);
+        }
+
+        @media (max-width: 760px) {
+            header {
+                padding: 30px 18px 60px;
+            }
+
+            .login-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-panel {
+                padding: 34px 27px;
+            }
+
+            .welcome-panel h2 {
+                font-size: 29px;
+            }
+
+            .welcome-divider {
+                margin: 18px 0;
+            }
+
+            .form-panel {
+                padding: 36px 25px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .logo-frame {
+                width: 96px;
+                height: 96px;
+            }
+
+            .form-panel {
+                padding: 30px 19px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
+<div class="top-line"></div>
+
 <header>
-    <h1>MSG Members' Portal</h1>
-    <p>Muslim Students Guard, FUT Minna</p>
-    <p>Kalimatullah Hiya Ulya.</p>
+    <div class="brand">
+        <div class="logo-frame">
+            <img
+                src="../IMG-20261221-WA0000.jpg"
+                alt="Muslim Students Guard official logo"
+            >
+        </div>
+
+        <h1>Muslim Students Guard</h1>
+        <p>Federal University of Technology, Minna</p>
+        <p class="slogan">Kalimatullah Hiya Ulya</p>
+        <span class="portal-label">OFFICIAL MEMBERS PORTAL</span>
+    </div>
 </header>
 
 <main>
-    <section>
-        <h2>Member Login</h2>
+    <div class="login-layout">
 
-        <p>
-            Sign in with your registered email address
-            to access the members' portal.
-        </p>
+        <section class="welcome-panel">
+            <span class="eyebrow">WELCOME BACK</span>
 
-        <form id="member-login-form">
+            <h2>Your MSG community. Your members' space.</h2>
 
-            <label for="email">Email Address</label>
-            <input
-                type="email"
-                id="email"
-                required
-            >
+            <p>
+                Access the official members' portal to stay informed,
+                follow organisational updates, access authorised
+                resources and participate in your department's activities.
+            </p>
 
-            <label for="password">Password</label>
-            <input
-                type="password"
-                id="password"
-                required
-            >
+            <div class="welcome-divider"></div>
 
-            <button type="submit">Sign In</button>
+            <p class="welcome-note">
+                Secure access is reserved for approved members
+                with active membership accounts.
+            </p>
+        </section>
 
-            <p id="login-message"></p>
+        <section class="form-panel">
+            <div class="form-heading">
+                <span>MEMBER ACCESS</span>
+                <h2>Sign In</h2>
+                <p>
+                    Enter the email address and password associated
+                    with your registered MSG account.
+                </p>
+            </div>
 
-        </form>
-    </section>
+            <form id="member-login-form">
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your registered email"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <div class="input-wrap">
+                        <input
+                            type="password"
+                            id="password"
+                            class="password-input"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="password-toggle"
+                        >
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    class="sign-in-button"
+                    id="sign-in-button"
+                >
+                    Sign In to Members Portal
+                </button>
+
+                <p id="login-message" role="status" aria-live="polite"></p>
+
+            </form>
+
+            <a class="back-link" href="../index.html">
+                ← Return to the Public Website
+            </a>
+        </section>
+
+    </div>
 </main>
+
+<footer>
+    <p><strong>Muslim Students Guard (MSG)</strong></p>
+    <p>Federal University of Technology, Minna</p>
+    <p>Kalimatullah Hiya Ulya.</p>
+    <p>© 2026 MSG FUT Minna. All rights reserved.</p>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -58,16 +496,33 @@ const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
-);document.getElementById("member-login-form")
-.addEventListener("submit", async function(event) {
+);
+
+const loginForm = document.getElementById("member-login-form");
+const loginMessage = document.getElementById("login-message");
+const signInButton = document.getElementById("sign-in-button");
+const passwordInput = document.getElementById("password");
+const passwordToggle = document.getElementById("password-toggle");
+
+passwordToggle.addEventListener("click", function () {
+    const isPassword = passwordInput.type === "password";
+
+    passwordInput.type = isPassword ? "text" : "password";
+    passwordToggle.textContent = isPassword ? "Hide" : "Show";
+});
+
+loginForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const message = document.getElementById("login-message");
     const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+    const password = passwordInput.value;
 
-    message.textContent = "Verifying your account...";
+    loginMessage.style.color = "#6b7b74";
+    loginMessage.textContent = "Verifying your account...";
+
+    signInButton.disabled = true;
+    signInButton.textContent = "Please wait...";
 
     try {
 
@@ -77,7 +532,8 @@ const supabaseClient = window.supabase.createClient(
         });
 
         if (error) {
-            message.textContent = "Invalid email or password.";
+            loginMessage.style.color = "#b42318";
+            loginMessage.textContent = "Invalid email or password.";
             return;
         }
 
@@ -92,7 +548,8 @@ const supabaseClient = window.supabase.createClient(
 
             await supabaseClient.auth.signOut();
 
-            message.textContent =
+            loginMessage.style.color = "#b42318";
+            loginMessage.textContent =
                 "Your account does not have active MSG membership access.";
 
             return;
@@ -104,14 +561,20 @@ const supabaseClient = window.supabase.createClient(
 
         console.error(error);
 
-        message.textContent =
+        loginMessage.style.color = "#b42318";
+        loginMessage.textContent =
             "A connection error occurred. Please try again.";
+
+    } finally {
+
+        signInButton.disabled = false;
+        signInButton.textContent = "Sign In to Members Portal";
 
     }
 
 });
-    
 </script>
+
 </body>
 </html>
 
