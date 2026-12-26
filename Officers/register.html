@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#063d2e">
+<title>Officer Registration | MSG FUT Minna</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --green: #063d2e;
+    --deep: #03291f;
+    --gold: #d6b36a;
+    --cream: #f8f7f2;
+    --muted: #64746d;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: #20352d;
+    min-height: 100vh;
+}
+
+header {
+    background: var(--deep);
+    color: white;
+    padding: 18px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    border-bottom: 3px solid var(--gold);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-mark {
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.brand h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+}
+
+.brand p {
+    color: #c7d5ce;
+    font-size: 11px;
+    margin-top: 3px;
+    letter-spacing: 1px;
+}
+
+.back-link {
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.hero {
+    background:
+        radial-gradient(circle at 85% 20%, rgba(214,179,106,.16), transparent 28%),
+        linear-gradient(125deg, #03291f, #07543e);
+    padding: 65px 20px 95px;
+    text-align: center;
+    color: white;
+}
+
+.hero-label {
+    display: inline-block;
+    border: 1px solid rgba(214,179,106,.55);
+    color: var(--gold);
+    padding: 8px 17px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 6vw, 53px);
+    line-height: 1.15;
+    margin-bottom: 17px;
+}
+
+.hero h1 span {
+    color: var(--gold);
+}
+
+.hero p {
+    max-width: 590px;
+    margin: auto;
+    color: #d4e0da;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.main {
+    width: min(850px, 92%);
+    margin: -48px auto 65px;
+    position: relative;
+}
+
+.form-card {
+    background: white;
+    border-radius: 18px;
+    box-shadow: 0 18px 60px rgba(4,42,30,.10);
+    overflow: hidden;
+}
+
+.form-heading {
+    padding: 27px 35px;
+    border-bottom: 1px solid #e9eee9;
+}
+
+.form-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--green);
+}
+
+.form-heading p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+form {
+    padding: 32px 35px 38px;
+}
+
+.section-title {
+    color: var(--green);
+    font-size: 12px;
+    letter-spacing: 1.4px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #344c41;
+}
+
+.required {
+    color: #bd5545;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px 13px;
+    border: 1px solid #dce5df;
+    border-radius: 9px;
+    background: #fbfcfa;
+    color: #243b31;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: .2s;
+}
+
+input:focus, select:focus {
+    border-color: #18805c;
+    box-shadow: 0 0 0 3px rgba(24,128,92,.10);
+    background: white;
+}
+
+input::placeholder {
+    color: #a2ada6;
+}
+
+.hint {
+    color: #829087;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.notice {
+    background: #f4f8f4;
+    border-left: 3px solid var(--gold);
+    padding: 16px;
+    border-radius: 5px;
+    font-size: 12px;
+    color: #53665c;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.notice strong {
+    color: var(--green);
+}
+
+.submit-btn {
+    width: 100%;
+    border: none;
+    border-radius: 9px;
+    padding: 16px;
+    background: var(--green);
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.submit-btn:hover {
+    background: #07583e;
+    transform: translateY(-1px);
+}
+
+.submit-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#message {
+    display: none;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#message.success {
+    display: block;
+    background: #e9f7ef;
+    color: #17633d;
+}
+
+#message.error {
+    display: block;
+    background: #fff0ee;
+    color: #a43128;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 15px;
+    color: #748078;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+footer strong {
+    color: var(--green);
+}
+
+@media(max-width:600px) {
+    header { padding: 15px 5%; }
+    .brand h2 { font-size: 16px; }
+    .brand p { font-size: 9px; }
+    .back-link { font-size: 11px; }
+    .hero { padding: 52px 20px 83px; }
+    .form-heading { padding: 24px 22px; }
+    form { padding: 25px 22px 30px; }
+    .grid { grid-template-columns: 1fr; gap: 17px; }
+    .field.full { grid-column: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-mark">MSG</div>
+        <div>
+            <h2>Muslim Students Guard</h2>
+            <p>FUT MINNA</p>
+        </div>
+    </div>
+    <a class="back-link" href="../index.html">← Main Website</a>
+</header>
+
+<section class="hero">
+    <div class="hero-label">OFFICIAL OFFICER PORTAL</div>
+    <h1>Officer <span>Registration</span></h1>
+    <p>
+        A formal registration portal for recognised officers of the
+        Muslim Students Guard, Federal University of Technology, Minna.
+        Submit your details for administrative verification.
+    </p>
+</section>
+
+<main class="main">
+    <div class="form-card">
+        <div class="form-heading">
+            <h2>Registration Form</h2>
+            <p>Complete all required fields accurately.</p>
+        </div>
+
+        <form id="officerForm">
+
+            <h3 class="section-title">01 — Personal Information</h3>
+
+            <div class="grid">
+                <div class="field full">
+                    <label for="full_name">Full Name <span class="required">*</span></label>
+                    <input id="full_name" name="full_name" type="text"
+                        placeholder="Enter your official full name" required>
+                </div>
+
+                <div class="field full">
+                    <label for="intake_number">Official MSG Intake Number <span class="required">*</span></label>
+                    <input id="intake_number" name="intake_number" type="text"
+                        placeholder="Enter your official intake number"
+                        maxlength="50" required>
+                    <span class="hint">Each intake number can only be used once for an active application.</span>
+                </div>
+
+                <div class="field">
+                    <label for="email">Email Address <span class="required">*</span></label>
+                    <input id="email" name="email" type="email"
+                        placeholder="example@email.com" required>
+                </div>
+
+                <div class="field">
+                    <label for="phone">Phone Number <span class="required">*</span></label>
+                    <input id="phone" name="phone" type="tel"
+                        placeholder="Enter your phone number" required>
+                </div>
+            </div>
+
+            <h3 class="section-title">02 — Official Appointment</h3>
+
+            <div class="grid">
+                <div class="field full">
+                    <label for="position">Official Position <span class="required">*</span></label>
+                    <select id="position" name="position" required>
+                        <option value="">Select your official position</option>
+                        <option>Wakeel (Commanding Officer)</option>
+                        <option>Wakeelah</option>
+                        <option>Naibul Wakeel (D.C.O.)</option>
+                        <option>Account Officer</option>
+                        <option>Intelligence Officer</option>
+                        <option>Adjutant General</option>
+                        <option>Training Officer</option>
+                        <option>Sister Training Officer</option>
+                        <option>Medical Officer</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="campus">Campus <span class="required">*</span></label>
+                    <select id="campus" name="campus" required>
+                        <option value="">Select campus</option>
+                        <option value="Bosso">Bosso</option>
+                        <option value="Gidan Kwano">Gidan Kwano</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="programme">Programme</label>
+                    <input id="programme" name="programme" type="text"
+                        placeholder="Your academic programme">
+                </div>
+
+                <div class="field">
+                    <label for="level">Current Level</label>
+                    <select id="level" name="level">
+                        <option value="">Select level (optional)</option>
+                        <option>100 Level</option>
+                        <option>200 Level</option>
+                        <option>300 Level</option>
+                        <option>400 Level</option>
+                        <option>500 Level</option>
+                        <option>600 Level</option>
+                        <option>Postgraduate</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="notice">
+                <strong>Important Notice</strong><br>
+                Submission does not automatically grant access to the officer
+                portal. Your identity, intake number, position and campus must
+                first be verified by an authorised MSG administrator.
+                Approved applicants will receive instructions for setting up
+                their own secure login credentials.
+            </div>
+
+            <div id="message" role="status" aria-live="polite"></div>
+
+            <button class="submit-btn" id="submitBtn" type="submit">
+                Submit Registration →
+            </button>
+        </form>
+    </div>
+</main>
+
+<footer>
+    <strong>Muslim Students Guard (MSG)</strong><br>
+    Muslim Students' Society of Nigeria (MSSN)<br>
+    Federal University of Technology, Minna<br>
+    © 2026 MSG FUT Minna. All rights reserved.
+</footer>
+
+<script type="module">
+import { createClient } from
+"https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
+
+/*
+  Replace this placeholder with your existing Supabase
+  publishable/anon key from your other website files.
+  Never put a service-role or secret key here.
+*/
+const SUPABASE_ANON_KEY = "PASTE_YOUR_EXISTING_PUBLIC_ANON_KEY_HERE";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const form = document.getElementById("officerForm");
+const button = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    message.className = "";
+    message.textContent = "";
+
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    data.full_name = data.full_name.trim();
+    data.intake_number = data.intake_number.trim();
+    data.email = data.email.trim().toLowerCase();
+    data.phone = data.phone.trim();
+    data.programme = data.programme.trim() || null;
+    data.level = data.level || null;
+
+    button.disabled = true;
+    button.textContent = "Submitting registration...";
+
+    try {
+        const { error } = await supabase
+            .from("officer_applications")
+            .insert({
+                full_name: data.full_name,
+                intake_number: data.intake_number,
+                position: data.position,
+                campus: data.campus,
+                email: data.email,
+                phone: data.phone,
+                programme: data.programme,
+                level: data.level,
+                status: "pending",
+                identity_verified: false
+            });
+
+        if (error) throw error;
+
+        message.className = "success";
+        message.textContent =
+            "Your registration has been submitted successfully. " +
+            "Your application is now pending administrative verification. " +
+            "Please keep your official intake number available.";
+
+        form.reset();
+
+    } catch (error) {
+        console.error("Officer registration error:", error);
+
+        message.className = "error";
+
+        if (error.code === "23505") {
+            message.textContent =
+                "This intake number already has a pending or approved application.";
+        } else if (error.code === "42501") {
+            message.textContent =
+                "Registration is temporarily unavailable due to a database permission issue. Please contact the website administrator.";
+        } else {
+            message.textContent =
+                "We could not submit your registration. Please try again later.";
+        }
+    } finally {
+        button.disabled = false;
+        button.textContent = "Submit Registration →";
+    }
+});
+</script>
+
+</body>
+</html>
