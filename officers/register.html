@@ -238,22 +238,6 @@ input[readonly]{
 #message.success{display:block;background:#e9f7ef;color:#17633d}
 #message.error{display:block;background:#fff0ee;color:#a43128}
 #message.info{display:block;background:#edf4fa;color:#245477}
-.loading-note{
- padding:12px;
- border-radius:8px;
- background:#f4f8f4;
- color:#53665c;
- font-size:12px;
- line-height:1.6;
-}
-footer{
- text-align:center;
- padding:25px 15px;
- color:#748078;
- font-size:11px;
- line-height:1.8;
-}
-footer strong{color:var(--green)}
 @media(max-width:600px){
  header{padding:15px 5%}
  .brand h2{font-size:15px}
@@ -267,6 +251,14 @@ footer strong{color:var(--green)}
  .field.full{grid-column:auto}
  .appointment-details{grid-template-columns:1fr}
 }
+footer{
+ text-align:center;
+ padding:25px 15px;
+ color:#748078;
+ font-size:11px;
+ line-height:1.8;
+}
+footer strong{color:var(--green)}
 </style>
 </head>
 
@@ -396,16 +388,16 @@ footer strong{color:var(--green)}
 
   </div>
 
-  <h3 class="section-title">03 — Create Your Login Credentials</h3>
+  <h3 class="section-title">03 — Login Credentials</h3>
 
   <div class="grid">
 
    <div class="field">
-    <label for="password">Create Password <span class="required">*</span></label>
+    <label for="password">Password <span class="required">*</span></label>
     <input id="password" name="password" type="password"
      minlength="8" autocomplete="new-password"
      placeholder="At least 8 characters" required>
-    <span class="hint">Use a strong password you have not used elsewhere.</span>
+    <span class="hint">For an existing account, enter its current password.</span>
    </div>
 
    <div class="field">
@@ -420,12 +412,11 @@ footer strong{color:var(--green)}
 
   <div class="notice">
    <strong>Important — Administrative Approval</strong><br>
-   Creating an account does not automatically grant officer access.
+   Your account does not automatically grant officer access.
    Every application must be reviewed and approved by the MSG website
    Super Administrator. Your account will remain pending until approval.
    You cannot assign yourself an administrative role.
-   If email confirmation is enabled, you must also confirm your email
-   address before logging in.
+   If email confirmation is enabled, confirm your email before logging in.
   </div>
 
   <div id="message" role="status" aria-live="polite"></div>
@@ -519,6 +510,7 @@ async function loadAppointments() {
    appointmentSelect.innerHTML =
     '<option value="">No available appointments found</option>';
 
+   appointmentsLoaded = false;
    showMessage(
     "error",
     "No unlinked published officer appointments are currently available. Please contact the website administrator."
@@ -538,15 +530,15 @@ async function loadAppointments() {
    appointmentSelect.appendChild(option);
   });
 
-  appointmentSelect.disabled = false;
   appointmentsLoaded = true;
-
+  appointmentSelect.disabled = false;
   button.disabled = false;
   button.textContent = "Create Account & Submit Application →";
 
  } catch (error) {
   console.error("Appointment loading error:", error);
 
+  appointmentsLoaded = false;
   appointmentSelect.innerHTML =
    '<option value="">Unable to load appointments</option>';
 
@@ -581,17 +573,101 @@ appointmentSelect.addEventListener("change", () => {
  appointmentCard.hidden = false;
 });
 
+async function getOrCreateOfficerAccount(email, password, officer, data) {
+
+ // First, try to access an existing account.
+ const { data: loginData, error: loginError } =
+  await supabase.auth.signInWithPassword({
+   email,
+   password
+  });
+
+ if (!loginError && loginData.user) {
+  return {
+   user: loginData.user,
+   isExisting: true
+  };
+ }
+
+ // Do not attempt registration if the error is not an invalid login.
+ if (
+  loginError &&
+  loginError.code !== "invalid_credentials"
+ ) {
+  throw loginError;
+ }
+
+ // If login failed because the credentials are invalid,
+ // try creating a new account. Supabase will not create
+ // a second account for an email that already exists.
+ const { data: signupData, error: signupError } =
+  await supabase.auth.signUp({
+   email,
+   password,
+   options: {
+    data: {
+     account_type: "officer",
+     full_name: officer.full_name,
+     intake_number: data.intake_number,
+     position: officer.position,
+     campus: officer.campus || null,
+     requested_officer_id: officer.id
+    }
+   }
+  });
+
+ if (signupError) {
+  if (
+   signupError.message &&
+   signupError.message.toLowerCase().includes("already registered")
+  ) {
+   throw new Error(
+    "An account already exists with this email address, but the password provided did not log you in. Use the correct existing password or recover your account."
+   );
+  }
+
+  throw signupError;
+ }
+
+ if (
+  signupData.user &&
+  Array.isArray(signupData.user.identities) &&
+  signupData.user.identities.length === 0
+ ) {
+  throw new Error(
+   "An account already exists with this email address. The password provided could not log you in. Please use your existing account password or recover the account."
+  );
+ }
+
+ if (!signupData.user) {
+  throw new Error(
+   "Account creation could not be confirmed. Please try again."
+  );
+ }
+
+ return {
+  user: signupData.user,
+  isExisting: false
+ };
+}
+
 form.addEventListener("submit", async event => {
  event.preventDefault();
  clearMessage();
 
  if (!appointmentsLoaded) {
-  showMessage("error", "The official appointment directory is not ready. Refresh the page and try again.");
+  showMessage(
+   "error",
+   "The official appointment directory is not ready. Refresh the page and try again."
+  );
   return;
  }
 
  if (!selectedOfficer) {
-  showMessage("error", "Please select your official appointment from the directory.");
+  showMessage(
+   "error",
+   "Please select your official appointment from the directory."
+  );
   return;
  }
 
@@ -600,7 +676,10 @@ form.addEventListener("submit", async event => {
  );
 
  if (!currentOfficer || currentOfficer.user_id !== null) {
-  showMessage("error", "This appointment is no longer available. Refresh the page and select another available appointment.");
+  showMessage(
+   "error",
+   "This appointment is no longer available. Refresh the page and select another available appointment."
+  );
   await loadAppointments();
   return;
  }
@@ -631,14 +710,30 @@ form.addEventListener("submit", async event => {
 
  button.disabled = true;
  appointmentSelect.disabled = true;
- button.textContent = "Creating your account...";
+ button.textContent = "Checking login account...";
+
+ let accountCreatedOrFound = false;
 
  try {
-  const { data: authData, error: authError } =
-   await supabase.auth.signUp({
-    email: data.email,
-    password: data.password,
-    options: {
+  const account = await getOrCreateOfficerAccount(
+   data.email,
+   data.password,
+   selectedOfficer,
+   data
+  );
+
+  accountCreatedOrFound = true;
+
+  button.textContent = "Preparing officer account...";
+
+  // Update metadata for an authenticated existing account.
+  // New accounts already received this metadata during sign-up.
+  const { data: sessionData } =
+   await supabase.auth.getSession();
+
+  if (sessionData.session) {
+   const { error: updateError } =
+    await supabase.auth.updateUser({
      data: {
       account_type: "officer",
       full_name: data.full_name,
@@ -647,15 +742,9 @@ form.addEventListener("submit", async event => {
       campus: data.campus,
       requested_officer_id: selectedOfficer.id
      }
-    }
-   });
+    });
 
-  if (authError) throw authError;
-
-  if (!authData.user) {
-   throw new Error(
-    "Account creation could not be confirmed. Please try again."
-   );
+   if (updateError) throw updateError;
   }
 
   button.textContent = "Submitting officer application...";
@@ -677,12 +766,12 @@ form.addEventListener("submit", async event => {
    });
 
   if (applicationError) {
-   console.error("Application submission error:", applicationError);
-
-   throw new Error(
-    "Your login account may have been created, but your application could not be submitted. Please contact the website administrator before attempting to register again. " +
-    applicationError.message
+   console.error(
+    "Application submission error:",
+    applicationError
    );
+
+   throw applicationError;
   }
 
   form.reset();
@@ -690,7 +779,12 @@ form.addEventListener("submit", async event => {
 
   showMessage(
    "success",
-   "Your officer account and application have been submitted successfully. Your application is now PENDING Super Administrator approval. The administrator will match your application with the official appointment you selected. If email confirmation is enabled, check your inbox and confirm your email. You will not receive officer workspace access until your application is approved."
+   "Your officer application has been submitted successfully and is now PENDING Super Administrator approval. " +
+   (account.isExisting
+    ? "Your existing login account was used."
+    : "Your new login account has been created.") +
+   " The administrator will review your details and match your application with the official appointment you selected. " +
+   "If email confirmation is enabled, check your inbox and confirm your email. Officer workspace access will only be granted after approval."
   );
 
   await loadAppointments();
@@ -703,19 +797,24 @@ form.addEventListener("submit", async event => {
 
   if (error.code === "23505") {
    errorText =
-    "This intake number or application already exists. Please contact the website administrator if you believe this is an error.";
+    "This intake number or appointment already has an application. Please contact the website administrator for assistance.";
   } else if (error.code === "42501") {
    errorText =
-    "Registration is blocked by a database permission policy. Please contact the website administrator.";
+    "The database rejected the application because of a permission or security policy. Your login account may already exist. Please contact the website administrator and do not register again.";
   } else if (
    error.message &&
-   error.message.toLowerCase().includes("already registered")
+   error.message.toLowerCase().includes("row-level security")
   ) {
    errorText =
-    "An account already exists with this email address. Please use the existing account or contact the administrator.";
+    "Your account was found or created, but the database security policy did not allow the application to be submitted. Please contact the website administrator. Do not create another account.";
   }
 
-  showMessage("error", errorText);
+  showMessage(
+   "error",
+   (accountCreatedOrFound
+    ? "Your login account was found or created, but the application was not confirmed. Do not create another account. "
+    : "") + errorText
+  );
 
  } finally {
   button.disabled = !appointmentsLoaded;
