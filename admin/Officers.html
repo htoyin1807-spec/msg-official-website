@@ -38,6 +38,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .checkbox-row label{font-weight:normal;line-height:1.5}
 .section-intro{color:#59675f;line-height:1.5}
 .application-actions{margin-top:15px;border-top:1px solid #e0e8e3;padding-top:12px}
+.appointment-box{background:#edf7f0;border:1px solid #c8e3d0;padding:14px;margin:12px 0;border-radius:8px}
+.appointment-box strong{color:#075c38}
+.appointment-box p{margin:7px 0}
 @media(max-width:600px){
  body{padding:10px}
  .panel{padding:16px}
@@ -97,7 +100,7 @@ Manage executive officers and review officer registration applications.
 <h2>Officer Applications Review</h2>
 
 <p class="section-intro">
-Review submitted applications, match applicants with official officer records,
+Review submitted applications, confirm the selected official appointment,
 and record identity verification.
 </p>
 
@@ -268,6 +271,7 @@ form.addEventListener("submit", async function(event) {
 
     resetForm();
     await loadOfficers();
+    await loadApplications();
 });
 
 document.getElementById("cancelButton")
@@ -321,6 +325,7 @@ async function togglePublish(id, currentStatus) {
     }
 
     await loadOfficers();
+    await loadApplications();
 }
 
 async function deleteOfficer(id) {
@@ -342,6 +347,7 @@ async function deleteOfficer(id) {
 
     showMessage("Officer deleted successfully.");
     await loadOfficers();
+    await loadApplications();
 }
 
 async function loadOfficers() {
@@ -446,6 +452,88 @@ function formatDate(value) {
     });
 }
 
+function findOfficerById(id) {
+    if (!id) return null;
+
+    return officialOfficers.find(officer => officer.id === id) || null;
+}
+
+function addAppointmentInformation(card, application) {
+    const appointmentBox = document.createElement("div");
+    appointmentBox.className = "appointment-box";
+
+    appointmentBox.appendChild(
+        createTextElement("strong", "Appointment selected during registration")
+    );
+
+    if (!application.requested_officer_id) {
+        appointmentBox.appendChild(
+            createTextElement(
+                "p",
+                "This is an older application. No appointment ID was saved during registration."
+            )
+        );
+        appointmentBox.appendChild(
+            createTextElement(
+                "p",
+                "The reviewer must manually identify the correct official record."
+            )
+        );
+        appointmentBox.classList.remove("appointment-box");
+        appointmentBox.classList.add("warning");
+        card.appendChild(appointmentBox);
+        return;
+    }
+
+    const selectedOfficer = findOfficerById(application.requested_officer_id);
+
+    if (!selectedOfficer) {
+        appointmentBox.classList.remove("appointment-box");
+        appointmentBox.classList.add("danger-note");
+
+        appointmentBox.appendChild(
+            createTextElement(
+                "p",
+                "The saved appointment ID could not be matched to an existing officer record."
+            )
+        );
+
+        appointmentBox.appendChild(
+            createTextElement(
+                "p",
+                "Approval is blocked until the correct official record is available."
+            )
+        );
+
+        card.appendChild(appointmentBox);
+        return;
+    }
+
+    appointmentBox.appendChild(
+        createTextElement("p", "Official name: " + selectedOfficer.full_name)
+    );
+
+    appointmentBox.appendChild(
+        createTextElement("p", "Official position: " + selectedOfficer.position)
+    );
+
+    appointmentBox.appendChild(
+        createTextElement(
+            "p",
+            "Official campus: " + (selectedOfficer.campus || "Not specified")
+        )
+    );
+
+    appointmentBox.appendChild(
+        createTextElement(
+            "p",
+            "Appointment record: Confirmed by saved record ID"
+        )
+    );
+
+    card.appendChild(appointmentBox);
+}
+
 async function loadApplications() {
     applicationsList.textContent = "Loading applications...";
     showApplicationMessage("");
@@ -457,6 +545,7 @@ async function loadApplications() {
         .select(`
             id,
             officer_id,
+            requested_officer_id,
             full_name,
             intake_number,
             position,
@@ -500,9 +589,9 @@ async function loadApplications() {
         card.appendChild(createTextElement("h3", application.full_name));
 
         const details = [
-            ["Position", application.position],
+            ["Applicant's declared position", application.position],
             ["MSG intake number", application.intake_number],
-            ["Campus", application.campus],
+            ["Applicant's campus", application.campus],
             ["Email", application.email],
             ["Phone", application.phone],
             ["Programme", application.programme],
@@ -519,6 +608,8 @@ async function loadApplications() {
             ));
         });
 
+        addAppointmentInformation(card, application);
+
         if (application.status !== "pending") {
             card.appendChild(createTextElement(
                 "p",
@@ -532,9 +623,7 @@ async function loadApplications() {
                 ));
             }
 
-            const linkedOfficer = officialOfficers.find(
-                officer => officer.id === application.officer_id
-            );
+            const linkedOfficer = findOfficerById(application.officer_id);
 
             if (linkedOfficer) {
                 card.appendChild(createTextElement(
@@ -558,8 +647,17 @@ function addApplicationReviewControls(card, application) {
 
     section.appendChild(createTextElement("h3", "Review this application"));
 
+    const requestedOfficerId = application.requested_officer_id || null;
+    const requestedOfficer = findOfficerById(requestedOfficerId);
+
+    const appointmentUnavailable = Boolean(
+        requestedOfficerId && !requestedOfficer
+    );
+
     const matchLabel = document.createElement("label");
-    matchLabel.textContent = "Select the corresponding official officer record";
+    matchLabel.textContent = requestedOfficerId
+        ? "Official appointment selected by applicant"
+        : "Select the corresponding official officer record";
 
     const officerSelect = document.createElement("select");
 
@@ -578,7 +676,36 @@ function addApplicationReviewControls(card, application) {
         officerSelect.appendChild(option);
     });
 
+    if (requestedOfficer) {
+        officerSelect.value = requestedOfficer.id;
+        officerSelect.disabled = true;
+    }
+
+    if (appointmentUnavailable) {
+        officerSelect.disabled = true;
+    }
+
     section.append(matchLabel, officerSelect);
+
+    if (requestedOfficer) {
+        section.appendChild(createTextElement(
+            "p",
+            "The applicant's selected appointment is locked. Approval will use this exact official record.",
+            "success-note"
+        ));
+    } else if (appointmentUnavailable) {
+        section.appendChild(createTextElement(
+            "p",
+            "The selected appointment record is missing. Approval is disabled. Check the official officer directory before proceeding.",
+            "danger-note"
+        ));
+    } else {
+        section.appendChild(createTextElement(
+            "p",
+            "This is a legacy application. Select the correct official record manually.",
+            "warning"
+        ));
+    }
 
     const verificationRow = document.createElement("div");
     verificationRow.className = "checkbox-row";
@@ -607,6 +734,7 @@ function addApplicationReviewControls(card, application) {
     const approveButton = document.createElement("button");
     approveButton.className = "approve";
     approveButton.textContent = "Approve Application";
+    approveButton.disabled = appointmentUnavailable;
 
     const rejectButton = document.createElement("button");
     rejectButton.className = "reject";
@@ -618,23 +746,26 @@ function addApplicationReviewControls(card, application) {
     card.appendChild(section);
 
     function setControlsDisabled(disabled) {
-        officerSelect.disabled = disabled;
+        officerSelect.disabled = disabled ||
+            Boolean(requestedOfficerId) ||
+            appointmentUnavailable;
+
         verificationCheckbox.disabled = disabled;
         notes.disabled = disabled;
-        approveButton.disabled = disabled;
+        approveButton.disabled = disabled || appointmentUnavailable;
         rejectButton.disabled = disabled;
     }
 
     /* APPROVE APPLICATION */
 
     approveButton.addEventListener("click", async () => {
-        const selectedOfficer = officialOfficers.find(
-            officer => officer.id === officerSelect.value
-        );
+        const selectedOfficerId = requestedOfficerId || officerSelect.value;
+
+        const selectedOfficer = findOfficerById(selectedOfficerId);
 
         if (!selectedOfficer) {
             resultMessage.textContent =
-                "Select the correct official officer record.";
+                "The correct official officer record could not be found.";
             resultMessage.style.color = "#c62828";
             return;
         }
@@ -656,7 +787,10 @@ function addApplicationReviewControls(card, application) {
 
         const confirmed = confirm(
             "Confirm that you independently verified this applicant's identity " +
-            "and intake number against the official MSG records. Approve this application?"
+            "and intake number against the official MSG records. " +
+            "The application will be linked to: " +
+            selectedOfficer.full_name + " — " +
+            selectedOfficer.position + ". Approve?"
         );
 
         if (!confirmed) return;
