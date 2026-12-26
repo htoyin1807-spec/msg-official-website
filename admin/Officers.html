@@ -2,203 +2,128 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MSG Officers Management</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSG Officers Management</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7f5;
-            margin: 0;
-            padding: 20px;
-            color: #26352d;
-        }
-
-        .container {
-            max-width: 950px;
-            margin: 30px auto;
-        }
-
-        h1, h2 {
-            color: #075c38;
-        }
-
-        .panel {
-            background: white;
-            padding: 24px;
-            margin-bottom: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,.06);
-        }
-
-        input, select {
-            width: 100%;
-            padding: 12px;
-            margin: 7px 0 15px;
-            border: 1px solid #ccd8d0;
-            border-radius: 7px;
-            font-size: 15px;
-        }
-
-        label {
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        button {
-            border: none;
-            padding: 11px 16px;
-            border-radius: 7px;
-            cursor: pointer;
-            margin: 4px;
-            font-weight: bold;
-        }
-
-        .primary {
-            background: #075c38;
-            color: white;
-        }
-
-        .edit {
-            background: #e5a000;
-            color: white;
-        }
-
-        .publish {
-            background: #087c48;
-            color: white;
-        }
-
-        .delete {
-            background: #c62828;
-            color: white;
-        }
-
-        .cancel {
-            background: #68756d;
-            color: white;
-        }
-
-        .officer {
-            background: white;
-            border: 1px solid #e0e8e3;
-            padding: 18px;
-            margin: 12px 0;
-            border-radius: 9px;
-        }
-
-        .officer h3 {
-            margin-top: 0;
-            color: #075c38;
-        }
-
-        .status {
-            font-weight: bold;
-            font-size: 13px;
-        }
-
-        .message {
-            margin: 12px 0;
-            font-weight: bold;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        @media(max-width: 600px) {
-            body {
-                padding: 10px;
-            }
-
-            .panel {
-                padding: 16px;
-            }
-
-            button {
-                padding: 10px;
-                font-size: 12px;
-            }
-        }
-    </style>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f7f5;margin:0;padding:20px;color:#26352d}
+.container{max-width:1050px;margin:30px auto}
+h1,h2,h3{color:#075c38}
+.panel{background:white;padding:24px;margin-bottom:25px;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #ccd8d0;border-radius:7px;font-size:15px}
+textarea{min-height:90px;resize:vertical}
+label{font-weight:bold;font-size:14px}
+button{border:none;padding:11px 16px;border-radius:7px;cursor:pointer;margin:4px;font-weight:bold}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:#075c38;color:white}
+.edit{background:#e5a000;color:white}
+.publish{background:#087c48;color:white}
+.delete,.reject{background:#c62828;color:white}
+.cancel{background:#68756d;color:white}
+.approve{background:#087c48;color:white}
+.officer,.application{background:white;border:1px solid #e0e8e3;padding:18px;margin:12px 0;border-radius:9px}
+.officer h3,.application h3{margin-top:0}
+.status{font-weight:bold;font-size:13px}
+.message{margin:12px 0;font-weight:bold}
+.hidden{display:none!important}
+.muted{color:#68756d;font-size:13px}
+.warning{background:#fff8e6;border-left:4px solid #e5a000;padding:12px;margin:12px 0;border-radius:5px}
+.success-note{background:#eaf6ee;border-left:4px solid #087c48;padding:12px;margin:12px 0;border-radius:5px}
+.danger-note{background:#fff0f0;border-left:4px solid #c62828;padding:12px;margin:12px 0;border-radius:5px}
+.checkbox-row{display:flex;align-items:flex-start;gap:10px;margin:12px 0}
+.checkbox-row input{width:auto;margin:3px 0}
+.checkbox-row label{font-weight:normal;line-height:1.5}
+.section-intro{color:#59675f;line-height:1.5}
+.application-actions{margin-top:15px;border-top:1px solid #e0e8e3;padding-top:12px}
+@media(max-width:600px){
+ body{padding:10px}
+ .panel{padding:16px}
+ button{padding:10px;font-size:12px}
+}
+</style>
 </head>
 
 <body>
-
 <div class="container">
 
-    <h1>MSG Officers Management</h1>
-    <p>Manage executive officers and their publication status.</p>
+<h1>MSG Officers Management</h1>
+<p class="section-intro">Manage executive officers and review officer registration applications.</p>
 
-    <div class="panel">
+<!-- OFFICER DIRECTORY MANAGEMENT -->
+<div class="panel">
+<h2 id="formTitle">Add New Officer</h2>
 
-        <h2 id="formTitle">Add New Officer</h2>
+<form id="officerForm">
+<label>Full Name</label>
+<input id="full_name" required>
 
-        <form id="officerForm">
+<label>Official Position</label>
+<input id="position" required>
 
-            <label>Full Name</label>
-            <input id="full_name" required>
+<label>Department</label>
+<select id="department">
+<option value="">Select department</option>
+</select>
 
-            <label>Official Position</label>
-            <input id="position" required>
+<label>Programme</label>
+<input id="programme">
 
-            <label>Department</label>
-            <select id="department">
-                <option value="">Select department</option>
-            </select>
+<label>Academic Level</label>
+<input id="level">
 
-            <label>Programme</label>
-            <input id="programme">
+<label>Campus</label>
+<input id="campus">
 
-            <label>Academic Level</label>
-            <input id="level">
+<label>Photograph URL</label>
+<input id="photo_url" type="url" placeholder="https://example.com/photo.jpg">
 
-            <label>Campus</label>
-            <input id="campus">
+<button class="primary" type="submit" id="saveButton">Add Officer</button>
+<button class="cancel hidden" type="button" id="cancelButton">Cancel Editing</button>
+</form>
 
-            <label>Photograph URL</label>
-            <input id="photo_url" type="url"
-                   placeholder="https://example.com/photo.jpg">
+<div id="message" class="message"></div>
+</div>
 
-            <button class="primary" type="submit"
-                    id="saveButton">
-                Add Officer
-            </button>
+<div class="panel">
+<h2>Existing Officers</h2>
+<div id="officersList">Loading officers...</div>
+</div>
 
-            <button class="cancel hidden" type="button"
-                    id="cancelButton">
-                Cancel Editing
-            </button>
+<!-- OFFICER APPLICATION REVIEW -->
+<div class="panel">
+<h2>Officer Applications Review</h2>
+<p class="section-intro">
+Review submitted applications, match applicants with official officer records,
+and record the result of independent identity verification.
+</p>
 
-        </form>
+<div class="warning">
+<strong>Verification requirement:</strong>
+Do not approve an application based only on the applicant's submitted information.
+Check the intake number against the authoritative MSG register before approval.
+</div>
 
-        <div id="message" class="message"></div>
+<label for="applicationFilter">Show applications</label>
+<select id="applicationFilter">
+<option value="pending">Pending applications</option>
+<option value="all">All applications</option>
+<option value="approved">Approved applications</option>
+<option value="rejected">Rejected applications</option>
+</select>
 
-    </div>
-
-    <div class="panel">
-
-        <h2>Existing Officers</h2>
-
-        <div id="officersList">
-            Loading officers...
-        </div>
-
-    </div>
+<div id="applicationsMessage" class="message"></div>
+<div id="applicationsList">Loading applications...</div>
+</div>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-
 const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
-const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+const SUPABASE_KEY = "YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -206,28 +131,26 @@ const supabaseClient = window.supabase.createClient(
 );
 
 let editingOfficerId = null;
+let currentUser = null;
+let officialOfficers = [];
 
 const form = document.getElementById("officerForm");
 const message = document.getElementById("message");
 const officersList = document.getElementById("officersList");
-
-const fields = [
-    "full_name",
-    "position",
-    "department",
-    "programme",
-    "level",
-    "campus",
-    "photo_url"
-];
+const applicationsList = document.getElementById("applicationsList");
+const applicationsMessage = document.getElementById("applicationsMessage");
 
 function showMessage(text, isError = false) {
     message.textContent = text;
     message.style.color = isError ? "#c62828" : "#087c48";
 }
 
-async function checkAccess() {
+function showApplicationMessage(text, isError = false) {
+    applicationsMessage.textContent = text;
+    applicationsMessage.style.color = isError ? "#c62828" : "#087c48";
+}
 
+async function checkAccess() {
     const { data: sessionData, error: sessionError } =
         await supabaseClient.auth.getSession();
 
@@ -236,19 +159,19 @@ async function checkAccess() {
         return false;
     }
 
+    currentUser = sessionData.session.user;
+
     const { data: profile, error } = await supabaseClient
         .from("profiles")
         .select("role")
-        .eq("id", sessionData.session.user.id)
+        .eq("id", currentUser.id)
         .single();
 
     if (error || !profile ||
         !["super_admin", "admin"].includes(profile.role)) {
 
         alert("You are not authorised to access this page.");
-
         await supabaseClient.auth.signOut();
-
         window.location.href = "index.html";
         return false;
     }
@@ -256,8 +179,11 @@ async function checkAccess() {
     return true;
 }
 
-async function loadDepartments() {
+/* =========================
+   OFFICER DIRECTORY
+========================= */
 
+async function loadDepartments() {
     const { data, error } = await supabaseClient
         .from("departments")
         .select("id, name")
@@ -266,43 +192,33 @@ async function loadDepartments() {
     const select = document.getElementById("department");
 
     if (error) {
-        showMessage("Unable to load departments: " +
-                    error.message, true);
+        showMessage("Unable to load departments: " + error.message, true);
         return;
     }
 
     data.forEach(department => {
-
         const option = document.createElement("option");
-
         option.value = department.id;
         option.textContent = department.name;
-
         select.appendChild(option);
     });
 }
 
 function resetForm() {
-
     form.reset();
-
     editingOfficerId = null;
 
-    document.getElementById("formTitle").textContent =
-        "Add New Officer";
-
-    document.getElementById("saveButton").textContent =
-        "Add Officer";
-
-    document.getElementById("cancelButton")
-        .classList.add("hidden");
+    document.getElementById("formTitle").textContent = "Add New Officer";
+    document.getElementById("saveButton").textContent = "Add Officer";
+    document.getElementById("cancelButton").classList.add("hidden");
 
     showMessage("");
 }
 
 form.addEventListener("submit", async function(event) {
-
     event.preventDefault();
+
+    const wasEditing = Boolean(editingOfficerId);
 
     const payload = {
         full_name: document.getElementById("full_name").value.trim(),
@@ -320,53 +236,42 @@ form.addEventListener("submit", async function(event) {
     }
 
     const saveButton = document.getElementById("saveButton");
-
     saveButton.disabled = true;
     saveButton.textContent = "Saving...";
 
     let result;
 
-    if (editingOfficerId) {
-
+    if (wasEditing) {
         result = await supabaseClient
             .from("officers")
             .update(payload)
             .eq("id", editingOfficerId);
-
     } else {
-
         result = await supabaseClient
             .from("officers")
             .insert([payload]);
     }
 
     saveButton.disabled = false;
-    saveButton.textContent = editingOfficerId
-        ? "Save Changes"
-        : "Add Officer";
+    saveButton.textContent = wasEditing ? "Save Changes" : "Add Officer";
 
     if (result.error) {
         showMessage("Error: " + result.error.message, true);
         return;
     }
 
-    showMessage(
-        editingOfficerId
+    showMessage(wasEditing
         ? "Officer details updated successfully."
-        : "Officer added successfully."
-    );
+        : "Officer added successfully.");
 
     resetForm();
-
     await loadOfficers();
-
 });
 
 document.getElementById("cancelButton")
     .addEventListener("click", resetForm);
 
 async function editOfficer(id) {
-
     const { data, error } = await supabaseClient
         .from("officers")
         .select("*")
@@ -374,60 +279,38 @@ async function editOfficer(id) {
         .single();
 
     if (error) {
-        showMessage("Unable to load officer: " +
-                    error.message, true);
+        showMessage("Unable to load officer: " + error.message, true);
         return;
     }
 
     editingOfficerId = id;
 
-    document.getElementById("full_name").value =
-        data.full_name || "";
+    document.getElementById("full_name").value = data.full_name || "";
+    document.getElementById("position").value = data.position || "";
+    document.getElementById("department").value = data.department_id || "";
+    document.getElementById("programme").value = data.programme || "";
+    document.getElementById("level").value = data.level || "";
+    document.getElementById("campus").value = data.campus || "";
+    document.getElementById("photo_url").value = data.photo_url || "";
 
-    document.getElementById("position").value =
-        data.position || "";
-
-    document.getElementById("department").value =
-        data.department_id || "";
-
-    document.getElementById("programme").value =
-        data.programme || "";
-
-    document.getElementById("level").value =
-        data.level || "";
-
-    document.getElementById("campus").value =
-        data.campus || "";
-
-    document.getElementById("photo_url").value =
-        data.photo_url || "";
-
-    document.getElementById("formTitle").textContent =
-        "Edit Officer";
-
-    document.getElementById("saveButton").textContent =
-        "Save Changes";
-
-    document.getElementById("cancelButton")
-        .classList.remove("hidden");
+    document.getElementById("formTitle").textContent = "Edit Officer";
+    document.getElementById("saveButton").textContent = "Save Changes";
+    document.getElementById("cancelButton").classList.remove("hidden");
 
     showMessage("You are editing an existing officer.");
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({top: 0, behavior: "smooth"});
 }
 
 async function togglePublish(id, currentStatus) {
-
     const action = currentStatus ? "unpublish" : "publish";
 
-    if (!confirm("Are you sure you want to " + action +
-                 " this officer?")) {
+    if (!confirm("Are you sure you want to " + action + " this officer?")) {
         return;
     }
 
     const { error } = await supabaseClient
         .from("officers")
-        .update({ is_published: !currentStatus })
+        .update({is_published: !currentStatus})
         .eq("id", id);
 
     if (error) {
@@ -439,7 +322,6 @@ async function togglePublish(id, currentStatus) {
 }
 
 async function deleteOfficer(id) {
-
     if (!confirm("Are you sure you want to permanently delete this officer?")) {
         return;
     }
@@ -454,39 +336,34 @@ async function deleteOfficer(id) {
         return;
     }
 
-    if (editingOfficerId === id) {
-        resetForm();
-    }
+    if (editingOfficerId === id) resetForm();
 
     showMessage("Officer deleted successfully.");
-
     await loadOfficers();
 }
 
 async function loadOfficers() {
-
     officersList.textContent = "Loading officers...";
 
     const { data, error } = await supabaseClient
         .from("officers")
         .select("*, departments(name)")
-        .order("created_at", { ascending: false });
+        .order("created_at", {ascending: false});
 
     if (error) {
-        officersList.textContent =
-            "Unable to load officers: " + error.message;
+        officersList.textContent = "Unable to load officers: " + error.message;
         return;
     }
 
+    officialOfficers = data || [];
     officersList.replaceChildren();
 
-    if (!data || data.length === 0) {
+    if (!officialOfficers.length) {
         officersList.textContent = "No officers found.";
         return;
     }
 
-    data.forEach(officer => {
-
+    officialOfficers.forEach(officer => {
         const card = document.createElement("div");
         card.className = "officer";
 
@@ -498,20 +375,17 @@ async function loadOfficers() {
 
         const department = document.createElement("p");
         department.textContent =
-            "Department: " +
-            (officer.departments?.name || "Not assigned");
+            "Department: " + (officer.departments?.name || "Not assigned");
 
         const programme = document.createElement("p");
         programme.textContent =
             "Programme: " + (officer.programme || "Not provided");
 
         const level = document.createElement("p");
-        level.textContent =
-            "Level: " + (officer.level || "Not provided");
+        level.textContent = "Level: " + (officer.level || "Not provided");
 
         const campus = document.createElement("p");
-        campus.textContent =
-            "Campus: " + (officer.campus || "Not specified");
+        campus.textContent = "Campus: " + (officer.campus || "Not specified");
 
         const status = document.createElement("p");
         status.className = "status";
@@ -522,58 +396,398 @@ async function loadOfficers() {
         const editButton = document.createElement("button");
         editButton.className = "edit";
         editButton.textContent = "Edit";
-        editButton.addEventListener("click", () =>
-            editOfficer(officer.id)
-        );
+        editButton.addEventListener("click", () => editOfficer(officer.id));
 
         const publishButton = document.createElement("button");
         publishButton.className = "publish";
-        publishButton.textContent = officer.is_published
-            ? "Unpublish"
-            : "Publish";
-
+        publishButton.textContent = officer.is_published ? "Unpublish" : "Publish";
         publishButton.addEventListener("click", () =>
-            togglePublish(officer.id, officer.is_published)
-        );
+            togglePublish(officer.id, officer.is_published));
 
         const deleteButton = document.createElement("button");
         deleteButton.className = "delete";
         deleteButton.textContent = "Delete";
-        deleteButton.addEventListener("click", () =>
-            deleteOfficer(officer.id)
-        );
+        deleteButton.addEventListener("click", () => deleteOfficer(officer.id));
 
         card.append(
-            name,
-            position,
-            department,
-            programme,
-            level,
-            campus,
-            status,
-            editButton,
-            publishButton,
-            deleteButton
+            name, position, department, programme,
+            level, campus, status, editButton, publishButton, deleteButton
         );
 
         officersList.appendChild(card);
-
     });
 }
 
+/* =========================
+   APPLICATION REVIEW
+========================= */
+
+function createTextElement(tag, text, className = "") {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.className = className;
+    return element;
+}
+
+function formatDate(value) {
+    if (!value) return "Not available";
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Not available";
+
+    return date.toLocaleString("en-NG", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+}
+
+function isOwnApplication(application, officer) {
+    const applicantEmail = (application.email || "").trim().toLowerCase();
+    const adminEmail = (currentUser.email || "").trim().toLowerCase();
+
+    if (applicantEmail && adminEmail && applicantEmail === adminEmail) {
+        return true;
+    }
+
+    if (officer && officer.user_id === currentUser.id) {
+        return true;
+    }
+
+    return false;
+}
+
+async function loadApplications() {
+    applicationsList.textContent = "Loading applications...";
+    showApplicationMessage("");
+
+    const filter = document.getElementById("applicationFilter").value;
+
+    let query = supabaseClient
+        .from("officer_applications")
+        .select(`
+            id,
+            officer_id,
+            full_name,
+            intake_number,
+            position,
+            campus,
+            email,
+            phone,
+            programme,
+            level,
+            status,
+            identity_verified,
+            reviewed_by,
+            reviewed_at,
+            review_notes,
+            created_at
+        `)
+        .order("created_at", {ascending: false});
+
+    if (filter !== "all") {
+        query = query.eq("status", filter);
+    }
+
+    const {data, error} = await query;
+
+    if (error) {
+        applicationsList.textContent =
+            "Unable to load applications: " + error.message;
+        return;
+    }
+
+    applicationsList.replaceChildren();
+
+    if (!data || data.length === 0) {
+        applicationsList.textContent = "No applications found in this category.";
+        return;
+    }
+
+    data.forEach(application => {
+        const card = document.createElement("div");
+        card.className = "application";
+
+        card.appendChild(createTextElement("h3", application.full_name));
+
+        const details = [
+            ["Position", application.position],
+            ["MSG intake number", application.intake_number],
+            ["Campus", application.campus],
+            ["Email", application.email],
+            ["Phone", application.phone],
+            ["Programme", application.programme],
+            ["Academic level", application.level],
+            ["Submitted", formatDate(application.created_at)],
+            ["Status", application.status],
+            ["Identity verified", application.identity_verified ? "Yes" : "No"]
+        ];
+
+        details.forEach(([label, value]) => {
+            card.appendChild(createTextElement(
+                "p",
+                label + ": " + (value || "Not provided")
+            ));
+        });
+
+        if (application.status !== "pending") {
+            card.appendChild(createTextElement(
+                "p",
+                "Reviewed: " + formatDate(application.reviewed_at)
+            ));
+
+            if (application.review_notes) {
+                card.appendChild(createTextElement(
+                    "p",
+                    "Review notes: " + application.review_notes
+                ));
+            }
+
+            const linkedOfficer = officialOfficers.find(
+                officer => officer.id === application.officer_id
+            );
+
+            if (linkedOfficer) {
+                card.appendChild(createTextElement(
+                    "p",
+                    "Linked officer record: " + linkedOfficer.full_name
+                ));
+            }
+        }
+
+        if (application.status === "pending") {
+            addApplicationReviewControls(card, application);
+        }
+
+        applicationsList.appendChild(card);
+    });
+}
+
+function addApplicationReviewControls(card, application) {
+    const section = document.createElement("div");
+    section.className = "application-actions";
+
+    section.appendChild(createTextElement("h3", "Review this application"));
+
+    const matchLabel = document.createElement("label");
+    matchLabel.textContent = "Select the corresponding official officer record";
+
+    const officerSelect = document.createElement("select");
+    officerSelect.innerHTML = "";
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "";
+    defaultOption.textContent = "Choose an official officer record";
+    officerSelect.appendChild(defaultOption);
+
+    officialOfficers.forEach(officer => {
+        const option = document.createElement("option");
+        option.value = officer.id;
+        option.textContent =
+            officer.full_name + " — " + officer.position +
+            " — " + (officer.campus || "Campus not specified");
+        officerSelect.appendChild(option);
+    });
+
+    if (application.officer_id) {
+        officerSelect.value = application.officer_id;
+    }
+
+    section.append(matchLabel, officerSelect);
+
+    const verificationRow = document.createElement("div");
+    verificationRow.className = "checkbox-row";
+
+    const verificationCheckbox = document.createElement("input");
+    verificationCheckbox.type = "checkbox";
+    verificationCheckbox.id = "verify-" + application.id;
+
+    const verificationLabel = document.createElement("label");
+    verificationLabel.htmlFor = verificationCheckbox.id;
+    verificationLabel.textContent =
+        "I independently checked the applicant's identity and intake number against the authoritative MSG records.";
+
+    verificationRow.append(verificationCheckbox, verificationLabel);
+    section.appendChild(verificationRow);
+
+    const notesLabel = document.createElement("label");
+    notesLabel.textContent = "Review notes (required)";
+
+    const notes = document.createElement("textarea");
+    notes.placeholder =
+        "Record the verification performed or the reason for rejection.";
+
+    section.append(notesLabel, notes);
+
+    const ownWarning = createTextElement(
+        "p",
+        "An administrator must not review their own application.",
+        "danger-note"
+    );
+    section.appendChild(ownWarning);
+
+    const approveButton = document.createElement("button");
+    approveButton.className = "approve";
+    approveButton.textContent = "Approve Application";
+
+    const rejectButton = document.createElement("button");
+    rejectButton.className = "reject";
+    rejectButton.textContent = "Reject Application";
+
+    const resultMessage = createTextElement("p", "", "message");
+
+    section.append(approveButton, rejectButton, resultMessage);
+    card.appendChild(section);
+
+    function setControlsDisabled(disabled) {
+        officerSelect.disabled = disabled;
+        verificationCheckbox.disabled = disabled;
+        notes.disabled = disabled;
+        approveButton.disabled = disabled;
+        rejectButton.disabled = disabled;
+    }
+
+    approveButton.addEventListener("click", async () => {
+        const selectedOfficer = officialOfficers.find(
+            officer => officer.id === officerSelect.value
+        );
+
+        if (!selectedOfficer) {
+            resultMessage.textContent = "Select the correct official officer record.";
+            resultMessage.style.color = "#c62828";
+            return;
+        }
+
+        if (isOwnApplication(application, selectedOfficer)) {
+            resultMessage.textContent =
+                "You cannot approve your own application.";
+            resultMessage.style.color = "#c62828";
+            return;
+        }
+
+        if (!verificationCheckbox.checked) {
+            resultMessage.textContent =
+                "Independent identity verification must be confirmed.";
+            resultMessage.style.color = "#c62828";
+            return;
+        }
+
+        const reviewNotes = notes.value.trim();
+
+        if (!reviewNotes) {
+            resultMessage.textContent = "Review notes are required.";
+            resultMessage.style.color = "#c62828";
+            return;
+        }
+
+        const confirmed = confirm(
+            "Confirm that you independently verified this applicant's identity " +
+            "and intake number against the official MSG records. Approve this application?"
+        );
+
+        if (!confirmed) return;
+
+        setControlsDisabled(true);
+        resultMessage.textContent = "Approving application...";
+
+        const {data, error} = await supabaseClient
+            .from("officer_applications")
+            .update({
+                officer_id: selectedOfficer.id,
+                status: "approved",
+                identity_verified: true,
+                reviewed_by: currentUser.id,
+                reviewed_at: new Date().toISOString(),
+                review_notes: reviewNotes
+            })
+            .eq("id", application.id)
+            .eq("status", "pending")
+            .select("id")
+            .maybeSingle();
+
+        if (error || !data) {
+            setControlsDisabled(false);
+            resultMessage.textContent = error
+                ? "Approval failed: " + error.message
+                : "This application may already have been reviewed. Reload the list.";
+            resultMessage.style.color = "#c62828";
+            return;
+        }
+
+        showApplicationMessage("Application approved successfully.");
+        await loadApplications();
+    });
+
+    rejectButton.addEventListener("click", async () => {
+        if (isOwnApplication(application, null)) {
+            resultMessage.textContent =
+                "You cannot reject your own application.";
+            resultMessage.style.color = "#c62828";
+            return;
+        }
+
+        const reviewNotes = notes.value.trim();
+
+        if (!reviewNotes) {
+            resultMessage.textContent =
+                "Enter the reason for rejection in the review notes.";
+            resultMessage.style.color = "#c62828";
+            return;
+        }
+
+        const confirmed = confirm(
+            "Are you sure you want to reject this officer application?"
+        );
+
+        if (!confirmed) return;
+
+        setControlsDisabled(true);
+        resultMessage.textContent = "Rejecting application...";
+
+        const {data, error} = await supabaseClient
+            .from("officer_applications")
+            .update({
+                status: "rejected",
+                identity_verified: false,
+                reviewed_by: currentUser.id,
+                reviewed_at: new Date().toISOString(),
+                review_notes: reviewNotes
+            })
+            .eq("id", application.id)
+            .eq("status", "pending")
+            .select("id")
+            .maybeSingle();
+
+        if (error || !data) {
+            setControlsDisabled(false);
+            resultMessage.textContent = error
+                ? "Rejection failed: " + error.message
+                : "This application may already have been reviewed. Reload the list.";
+            resultMessage.style.color = "#c62828";
+            return;
+        }
+
+        showApplicationMessage("Application rejected and recorded.");
+        await loadApplications();
+    });
+}
+
+document.getElementById("applicationFilter")
+    .addEventListener("change", loadApplications);
+
+/* =========================
+   INITIALISE PAGE
+========================= */
+
 async function initialise() {
-
     const allowed = await checkAccess();
-
     if (!allowed) return;
 
     await loadDepartments();
     await loadOfficers();
-
+    await loadApplications();
 }
 
 initialise();
-
 </script>
 
 </body>
