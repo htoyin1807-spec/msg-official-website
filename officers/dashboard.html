@@ -1,1 +1,1034 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#063d2e">
+<title>MSG Officers Dashboard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --green:#063d2e;
+    --green2:#075c38;
+    --green3:#0b7650;
+    --gold:#d8ad55;
+    --gold-light:#f4e7c6;
+    --ink:#20352c;
+    --muted:#75847b;
+    --bg:#f3f6f3;
+    --white:#ffffff;
+    --border:#e5ebe6;
+    --shadow:0 12px 35px rgba(14,54,36,.07);
+}
+
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"DM Sans",Arial,sans-serif;
+}
+
+button{font-family:inherit}
+
+.app{
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:260px;
+    background:linear-gradient(180deg,#052f24,#064631);
+    color:white;
+    padding:27px 19px;
+    position:fixed;
+    top:0;
+    bottom:0;
+    left:0;
+    z-index:20;
+    display:flex;
+    flex-direction:column;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:5px 8px 27px;
+    border-bottom:1px solid rgba(255,255,255,.13);
+}
+
+.brand img{
+    width:53px;
+    height:53px;
+    object-fit:contain;
+    border-radius:50%;
+    background:white;
+    padding:4px;
+}
+
+.brand-name{
+    font-family:"Playfair Display",serif;
+    font-size:20px;
+    font-weight:700;
+    line-height:1.1;
+}
+
+.brand-sub{
+    color:#d8c58e;
+    font-size:10px;
+    letter-spacing:1.4px;
+    margin-top:5px;
+}
+
+.nav-label{
+    color:#a9c4b4;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.8px;
+    padding:25px 12px 10px;
+}
+
+.nav a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#d9e7df;
+    text-decoration:none;
+    padding:13px 14px;
+    border-radius:10px;
+    margin:4px 0;
+    font-size:13px;
+    font-weight:600;
+    transition:.2s;
+}
+
+.nav a:hover,.nav a.active{
+    background:rgba(255,255,255,.12);
+    color:#fff;
+}
+
+.nav-icon{
+    width:22px;
+    text-align:center;
+    font-size:17px;
+}
+
+.sidebar-bottom{
+    margin-top:auto;
+    padding:16px 8px 5px;
+    border-top:1px solid rgba(255,255,255,.13);
+}
+
+.sidebar-bottom p{
+    color:#b9d0c3;
+    font-size:11px;
+    line-height:1.6;
+}
+
+/* MAIN */
+
+.main{
+    width:calc(100% - 260px);
+    margin-left:260px;
+    min-width:0;
+}
+
+.topbar{
+    height:76px;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 35px;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.topbar-title{
+    font-size:13px;
+    font-weight:700;
+    color:var(--muted);
+}
+
+.topbar-right{
+    display:flex;
+    align-items:center;
+    gap:13px;
+}
+
+.topbar-logo{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    object-fit:contain;
+    background:#fff;
+    border:1px solid var(--border);
+    padding:3px;
+}
+
+.topbar-user{
+    font-size:12px;
+    font-weight:700;
+}
+
+.menu-button{
+    display:none;
+    border:0;
+    background:#edf3ee;
+    color:var(--green);
+    padding:9px 12px;
+    border-radius:8px;
+    font-size:20px;
+}
+
+.content{
+    max-width:1350px;
+    margin:auto;
+    padding:32px 35px 50px;
+}
+
+/* HERO */
+
+.hero{
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(115deg,#063d2e 0%,#08734d 100%);
+    border-radius:19px;
+    padding:35px 36px;
+    color:white;
+    box-shadow:0 16px 35px rgba(6,61,46,.17);
+}
+
+.hero:before{
+    content:"";
+    position:absolute;
+    width:300px;
+    height:300px;
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:50%;
+    right:-80px;
+    top:-160px;
+}
+
+.hero:after{
+    content:"";
+    position:absolute;
+    width:220px;
+    height:220px;
+    border:1px solid rgba(216,173,85,.25);
+    border-radius:50%;
+    right:50px;
+    bottom:-160px;
+}
+
+.hero-content{
+    position:relative;
+    z-index:1;
+    max-width:700px;
+}
+
+.hero-kicker{
+    color:#e7cb87;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:2.4px;
+    text-transform:uppercase;
+}
+
+.hero h1{
+    font-family:"Playfair Display",serif;
+    font-size:34px;
+    line-height:1.2;
+    margin:13px 0 9px;
+    color:white;
+}
+
+.hero p{
+    color:#dcece2;
+    font-size:13px;
+    line-height:1.7;
+    margin:0;
+}
+
+.hero-position{
+    display:inline-flex;
+    margin-top:20px;
+    padding:9px 14px;
+    border:1px solid rgba(238,213,155,.45);
+    border-radius:30px;
+    background:rgba(255,255,255,.08);
+    color:#f2d99e;
+    font-size:12px;
+    font-weight:700;
+}
+
+/* SECTIONS */
+
+.section{
+    margin-top:30px;
+    scroll-margin-top:100px;
+}
+
+.section-heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    gap:15px;
+    margin-bottom:16px;
+}
+
+.section-heading h2{
+    font-family:"Playfair Display",serif;
+    color:var(--green);
+    font-size:22px;
+    margin:0;
+}
+
+.section-heading p{
+    color:var(--muted);
+    font-size:12px;
+    margin:5px 0 0;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+}
+
+.card{
+    background:white;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:21px;
+    box-shadow:var(--shadow);
+}
+
+.card-icon{
+    width:43px;
+    height:43px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:#edf5ef;
+    color:var(--green2);
+    font-size:20px;
+    margin-bottom:15px;
+}
+
+.card h3{
+    font-size:14px;
+    margin:0 0 7px;
+    color:var(--green);
+}
+
+.card p{
+    font-size:12px;
+    line-height:1.7;
+    color:var(--muted);
+    margin:0;
+}
+
+.profile-layout{
+    display:grid;
+    grid-template-columns:1fr 1.6fr;
+    gap:17px;
+}
+
+.profile-card{
+    display:flex;
+    align-items:center;
+    gap:17px;
+}
+
+.avatar{
+    width:75px;
+    height:75px;
+    flex-shrink:0;
+    border-radius:17px;
+    background:#edf4ee;
+    object-fit:cover;
+    border:2px solid #e5eee7;
+}
+
+.profile-card h3{
+    font-size:16px;
+    margin:0 0 5px;
+    color:var(--green);
+}
+
+.profile-card p{
+    margin:0;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.6;
+}
+
+.details-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+
+.detail{
+    padding:13px;
+    background:#f7f9f7;
+    border-radius:10px;
+    min-width:0;
+}
+
+.detail span{
+    display:block;
+    font-size:10px;
+    color:var(--muted);
+    margin-bottom:5px;
+    text-transform:uppercase;
+    letter-spacing:.7px;
+    font-weight:700;
+}
+
+.detail strong{
+    font-size:12px;
+    overflow-wrap:anywhere;
+}
+
+/* RESPONSIBILITIES */
+
+.responsibility-list{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+
+.responsibility{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#fff;
+}
+
+.responsibility-mark{
+    width:27px;
+    height:27px;
+    display:grid;
+    place-items:center;
+    flex-shrink:0;
+    border-radius:50%;
+    background:var(--gold-light);
+    color:#85621d;
+    font-size:13px;
+    font-weight:800;
+}
+
+.responsibility strong{
+    display:block;
+    color:var(--green);
+    font-size:12px;
+    margin-bottom:5px;
+}
+
+.responsibility p{
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.6;
+    margin:0;
+}
+
+/* NOTICE / EMPTY STATES */
+
+.notice{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.8;
+}
+
+.notice strong{color:var(--green)}
+
+.status-pill{
+    display:inline-block;
+    background:#e8f5ec;
+    color:#087342;
+    border-radius:30px;
+    padding:6px 10px;
+    font-size:10px;
+    font-weight:800;
+}
+
+.loading{
+    text-align:center;
+    padding:80px 20px;
+    color:var(--muted);
+}
+
+.loading img{
+    width:75px;
+    height:75px;
+    object-fit:contain;
+    margin-bottom:15px;
+}
+
+.error-box{
+    background:#fff0f0;
+    color:#a52222;
+    padding:18px;
+    border-radius:12px;
+    line-height:1.7;
+    font-size:13px;
+}
+
+.logout{
+    border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.08);
+    color:white;
+    padding:10px 12px;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.footer{
+    text-align:center;
+    color:#89968d;
+    font-size:10px;
+    padding:35px 10px 5px;
+    line-height:1.8;
+}
+
+.hidden{display:none!important}
+
+/* MOBILE */
+
+@media(max-width:950px){
+    .sidebar{width:235px}
+    .main{width:calc(100% - 235px);margin-left:235px}
+    .content{padding:25px 22px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:700px){
+    .sidebar{
+        transform:translateX(-100%);
+        transition:transform .25s ease;
+        width:270px;
+        box-shadow:10px 0 35px rgba(0,0,0,.15);
+    }
+
+    .sidebar.open{transform:translateX(0)}
+    .main{width:100%;margin-left:0}
+    .topbar{padding:0 16px;height:66px}
+    .menu-button{display:block}
+    .topbar-title{display:none}
+    .content{padding:19px 14px 35px}
+    .hero{padding:27px 22px}
+    .hero h1{font-size:27px}
+    .grid{grid-template-columns:1fr}
+    .profile-layout{grid-template-columns:1fr}
+    .responsibility-list{grid-template-columns:1fr}
+    .section-heading h2{font-size:20px}
+}
+
+@media(min-width:701px){
+    .sidebar{transform:translateX(0)!important}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <img src="../IMG-20261221-WA0000.jpg"
+             alt="MSG official logo"
+             onerror="this.style.display='none'">
+        <div>
+            <div class="brand-name">MSG FUT Minna</div>
+            <div class="brand-sub">OFFICERS PORTAL</div>
+        </div>
+    </div>
+
+    <div class="nav-label">OFFICER WORKSPACE</div>
+
+    <nav class="nav">
+        <a href="#overview" class="active"><span class="nav-icon">⌂</span>Overview</a>
+        <a href="#profile"><span class="nav-icon">♙</span>My Profile</a>
+        <a href="#responsibilities"><span class="nav-icon">✦</span>My Responsibilities</a>
+        <a href="#department"><span class="nav-icon">▦</span>My Department</a>
+        <a href="#assignments"><span class="nav-icon">☷</span>Assignments</a>
+        <a href="#reports"><span class="nav-icon">▤</span>Reports</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <p>AMANAH • DISCIPLINE • SERVICE</p>
+        <p>Service to Allah, Service to the Ummah.</p>
+        <button class="logout" id="logoutButton">Sign Out</button>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Open menu">☰</button>
+
+        <div class="topbar-title">OFFICERS ADMINISTRATION PORTAL</div>
+
+        <div class="topbar-right">
+            <img class="topbar-logo"
+                 src="../IMG-20261221-WA0000.jpg"
+                 alt="MSG logo"
+                 onerror="this.style.display='none'">
+            <div class="topbar-user" id="topbarName">Officer Portal</div>
+        </div>
+    </header>
+
+    <div class="content">
+
+        <div id="loading" class="loading">
+            <img src="../IMG-20261221-WA0000.jpg" alt="MSG logo">
+            <div>Loading your officer workspace...</div>
+        </div>
+
+        <div id="dashboard" class="hidden">
+
+            <section class="hero" id="overview">
+                <div class="hero-content">
+                    <div class="hero-kicker">Muslim Students Guard • FUT Minna</div>
+                    <h1 id="welcomeName">Welcome, Officer</h1>
+                    <p>
+                        Welcome to your official officers' workspace.
+                        Your office is a trust, your responsibilities are a service,
+                        and your leadership should reflect discipline and accountability.
+                    </p>
+                    <div class="hero-position" id="heroPosition">Officer</div>
+                </div>
+            </section>
+
+            <section class="section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Your Workspace</h2>
+                        <p>Your account and official assignment at a glance.</p>
+                    </div>
+                    <span class="status-pill">ACCOUNT CONNECTED</span>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <div class="card-icon">♙</div>
+                        <h3>Official Position</h3>
+                        <p id="summaryPosition">Loading...</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">▦</div>
+                        <h3>Department</h3>
+                        <p id="summaryDepartment">Loading...</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">⌖</div>
+                        <h3>Campus</h3>
+                        <p id="summaryCampus">Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section" id="profile">
+                <div class="section-heading">
+                    <div>
+                        <h2>My Officer Profile</h2>
+                        <p>Your official information registered in the MSG directory.</p>
+                    </div>
+                </div>
+
+                <div class="profile-layout">
+                    <div class="card profile-card">
+                        <img id="officerPhoto" class="avatar"
+                             src="../IMG-20261221-WA0000.jpg"
+                             alt="Officer photograph"
+                             onerror="this.src='../IMG-20261221-WA0000.jpg'">
+                        <div>
+                            <h3 id="profileName">Officer Name</h3>
+                            <p id="profilePosition">Official Position</p>
+                            <p id="profileEmail">Email address</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="details-grid">
+                            <div class="detail">
+                                <span>Department</span>
+                                <strong id="profileDepartment">—</strong>
+                            </div>
+                            <div class="detail">
+                                <span>Campus</span>
+                                <strong id="profileCampus">—</strong>
+                            </div>
+                            <div class="detail">
+                                <span>Programme</span>
+                                <strong id="profileProgramme">—</strong>
+                            </div>
+                            <div class="detail">
+                                <span>Academic Level</span>
+                                <strong id="profileLevel">—</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section" id="responsibilities">
+                <div class="section-heading">
+                    <div>
+                        <h2>My Roles & Responsibilities</h2>
+                        <p>Duties associated with your official MSG position.</p>
+                    </div>
+                </div>
+
+                <div class="responsibility-list" id="responsibilityList"></div>
+            </section>
+
+            <section class="section" id="department">
+                <div class="section-heading">
+                    <div>
+                        <h2>My Department</h2>
+                        <p>Your departmental workspace.</p>
+                    </div>
+                </div>
+
+                <div class="notice" id="departmentNotice">
+                    Your department information will appear here.
+                </div>
+            </section>
+
+            <section class="section" id="assignments">
+                <div class="section-heading">
+                    <div>
+                        <h2>Assignments</h2>
+                        <p>Tasks and responsibilities assigned through your reporting structure.</p>
+                    </div>
+                </div>
+
+                <div class="notice">
+                    <strong>Assignment workspace</strong><br>
+                    This section is reserved for assignments issued by your
+                    authorized department leadership. Assignment creation,
+                    distribution, submission and review will be connected
+                    in the next development stage.
+                </div>
+            </section>
+
+            <section class="section" id="reports">
+                <div class="section-heading">
+                    <div>
+                        <h2>Reports & Accountability</h2>
+                        <p>Keep your work documented and follow the MSG reporting structure.</p>
+                    </div>
+                </div>
+
+                <div class="notice" id="reportNotice">
+                    <strong>Reporting structure</strong><br>
+                    Department members report to their appropriate department
+                    leadership. Heads of Department consolidate reports for
+                    submission to the Wakeel, following the established
+                    departmental chain of command.
+                </div>
+            </section>
+
+        </div>
+
+        <div id="errorMessage" class="hidden"></div>
+
+        <footer class="footer">
+            <strong>Muslim Students Guard • Federal University of Technology, Minna</strong><br>
+            AMANAH • DISCIPLINE • SERVICE<br>
+            Service to Allah, Service to the Ummah.
+        </footer>
+
+    </div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://gddthfilkpslygnljsxo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const loading = document.getElementById("loading");
+const dashboard = document.getElementById("dashboard");
+const errorMessage = document.getElementById("errorMessage");
+
+function showError(message) {
+    loading.classList.add("hidden");
+    dashboard.classList.add("hidden");
+    errorMessage.classList.remove("hidden");
+    errorMessage.className = "error-box";
+    errorMessage.textContent = message;
+}
+
+function displayValue(value) {
+    return value || "Not provided";
+}
+
+/* POSITION-BASED RESPONSIBILITIES */
+
+function getResponsibilities(position) {
+    const p = (position || "").toLowerCase();
+
+    if (p.includes("wakeel")) {
+        return [
+            ["Executive leadership", "Provide overall leadership, direction and coordination for MSG affairs."],
+            ["Departmental supervision", "Receive and review departmental reports and give appropriate directives."],
+            ["Accountability", "Ensure officers carry out their responsibilities with discipline and integrity."],
+            ["Institutional coordination", "Coordinate executive activities and maintain the established chain of command."],
+            ["Decision-making", "Address organizational challenges and guide the implementation of approved decisions."]
+        ];
+    }
+
+    if (p.includes("training officer")) {
+        return [
+            ["Training coordination", "Coordinate the training activities and development of the Combat Department."],
+            ["Member supervision", "Guide members and ensure that assigned training responsibilities are carried out."],
+            ["Progress reporting", "Submit departmental updates and relevant reports to the Wakeel."],
+            ["Discipline", "Promote discipline, punctuality and responsible conduct among department members."]
+        ];
+    }
+
+    if (p.includes("intelligence")) {
+        return [
+            ["Information coordination", "Collect, organize and assess relevant organizational information through lawful and respectful means."],
+            ["Department supervision", "Coordinate Intelligence Department members and their assigned responsibilities."],
+            ["Reporting", "Prepare and submit consolidated departmental reports to the Wakeel."],
+            ["Documentation", "Maintain accurate records of departmental observations, activities and reports."],
+            ["Confidentiality", "Handle authorized organizational information responsibly and protect private information."]
+        ];
+    }
+
+    if (p.includes("medical")) {
+        return [
+            ["Medical coordination", "Coordinate the department's approved health-support activities."],
+            ["Member guidance", "Guide members on appropriate health awareness and responsible support."],
+            ["Preparedness", "Help coordinate appropriate medical support arrangements for MSG activities."],
+            ["Reporting", "Submit relevant departmental reports through the established chain of command."],
+            ["Confidentiality", "Respect the privacy and dignity of individuals receiving support."]
+        ];
+    }
+
+    if (p.includes("head of department") || p.includes("hod")) {
+        return [
+            ["Department leadership", "Coordinate the activities and members of your assigned department."],
+            ["Assignment management", "Issue relevant assignments to department members and monitor their progress."],
+            ["Report consolidation", "Review member submissions and prepare consolidated departmental reports."],
+            ["Communication", "Communicate approved directives and relevant updates to department members."],
+            ["Accountability", "Promote punctuality, discipline and responsible service within the department."],
+            ["Executive reporting", "Submit departmental reports to the Wakeel through the established structure."]
+        ];
+    }
+
+    if (p.includes("officer")) {
+        return [
+            ["Official duties", "Carry out the responsibilities assigned to your specific executive office."],
+            ["Coordination", "Work with relevant officers and departments where official duties require it."],
+            ["Documentation", "Keep appropriate records of official activities and decisions."],
+            ["Reporting", "Submit updates and reports to the appropriate supervising authority."],
+            ["Accountability", "Maintain discipline, punctuality, integrity and respect for the chain of command."]
+        ];
+    }
+
+    return [
+        ["Assigned responsibilities", "Carry out duties formally assigned to your office or department."],
+        ["Cooperation", "Work respectfully with other members and authorized officers."],
+        ["Documentation", "Maintain accurate records of relevant activities."],
+        ["Reporting", "Submit updates through the appropriate reporting structure."],
+        ["Accountability", "Demonstrate discipline, punctuality, integrity and responsible service."]
+    ];
+}
+
+function renderResponsibilities(position) {
+    const container = document.getElementById("responsibilityList");
+    container.replaceChildren();
+
+    const responsibilities = getResponsibilities(position);
+
+    responsibilities.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "responsibility";
+
+        const mark = document.createElement("div");
+        mark.className = "responsibility-mark";
+        mark.textContent = String(index + 1);
+
+        const body = document.createElement("div");
+
+        const title = document.createElement("strong");
+        title.textContent = item[0];
+
+        const description = document.createElement("p");
+        description.textContent = item[1];
+
+        body.append(title, description);
+        card.append(mark, body);
+        container.appendChild(card);
+    });
+}
+
+/* LOAD LOGGED-IN OFFICER */
+
+async function loadOfficerDashboard() {
+    const {data: sessionData, error: sessionError} =
+        await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    const user = sessionData.session.user;
+
+    const {data: officer, error} = await supabaseClient
+        .from("officers")
+        .select(`
+            id,
+            full_name,
+            position,
+            department_id,
+            programme,
+            level,
+            campus,
+            photo_url,
+            user_id,
+            departments(name)
+        `)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (error) {
+        showError(
+            "We could not load your officer profile. Please try again. Details: " +
+            error.message
+        );
+        return;
+    }
+
+    if (!officer) {
+        showError(
+            "Your account is signed in, but it is not yet linked to an official MSG officer record. " +
+            "Your officer application may still be awaiting approval. Please contact the Super Admin."
+        );
+        return;
+    }
+
+    const name = officer.full_name || "MSG Officer";
+    const position = officer.position || "Officer";
+    const department = officer.departments?.name || "Not assigned";
+    const campus = officer.campus || "Not specified";
+
+    document.getElementById("welcomeName").textContent = "Welcome, " + name;
+    document.getElementById("heroPosition").textContent = position;
+
+    document.getElementById("topbarName").textContent = name;
+
+    document.getElementById("summaryPosition").textContent = position;
+    document.getElementById("summaryDepartment").textContent = department;
+    document.getElementById("summaryCampus").textContent = campus;
+
+    document.getElementById("profileName").textContent = name;
+    document.getElementById("profilePosition").textContent = position;
+    document.getElementById("profileEmail").textContent = user.email || "Email unavailable";
+
+    document.getElementById("profileDepartment").textContent = department;
+    document.getElementById("profileCampus").textContent = campus;
+    document.getElementById("profileProgramme").textContent =
+        displayValue(officer.programme);
+    document.getElementById("profileLevel").textContent =
+        displayValue(officer.level);
+
+    if (officer.photo_url) {
+        document.getElementById("officerPhoto").src = officer.photo_url;
+    }
+
+    document.getElementById("departmentNotice").textContent =
+        department === "Not assigned"
+        ? "No department is currently linked to your officer record. Contact the Super Admin to update your official record."
+        : "You are assigned to the " + department +
+          ". Department-specific tools and member coordination will be made available according to your assigned position.";
+
+    renderResponsibilities(position);
+
+    loading.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+}
+
+/* NAVIGATION */
+
+document.querySelectorAll(".nav a").forEach(link => {
+    link.addEventListener("click", function() {
+        document.querySelectorAll(".nav a").forEach(item =>
+            item.classList.remove("active")
+        );
+
+        this.classList.add("active");
+
+        if (window.innerWidth <= 700) {
+            document.getElementById("sidebar").classList.remove("open");
+        }
+    });
+});
+
+document.getElementById("menuButton").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+});
+
+/* SIGN OUT */
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    const confirmed = confirm("Are you sure you want to sign out?");
+
+    if (!confirmed) return;
+
+    const {error} = await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert("Unable to sign out: " + error.message);
+        return;
+    }
+
+    window.location.href = "index.html";
+});
+
+loadOfficerDashboard();
+</script>
+
+</body>
+</html>
+
