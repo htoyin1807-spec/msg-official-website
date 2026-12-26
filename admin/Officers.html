@@ -98,13 +98,12 @@ Manage executive officers and review officer registration applications.
 
 <p class="section-intro">
 Review submitted applications, match applicants with official officer records,
-and record independent identity verification.
+and record identity verification.
 </p>
 
 <div class="warning">
 <strong>Verification requirement:</strong>
-Check the applicant's intake number against the authoritative MSG register
-before approving an application.
+Check the applicant's intake number against the authoritative MSG register before approving.
 </div>
 
 <label for="applicationFilter">Show applications</label>
@@ -447,17 +446,6 @@ function formatDate(value) {
     });
 }
 
-function isOwnApplication(application, officer) {
-    const applicantEmail = (application.email || "").trim().toLowerCase();
-    const adminEmail = (currentUser.email || "").trim().toLowerCase();
-
-    if (applicantEmail && adminEmail && applicantEmail === adminEmail) {
-        return true;
-    }
-
-    return Boolean(officer && officer.user_id === currentUser.id);
-}
-
 async function loadApplications() {
     applicationsList.textContent = "Loading applications...";
     showApplicationMessage("");
@@ -616,14 +604,6 @@ function addApplicationReviewControls(card, application) {
 
     section.append(notesLabel, notes);
 
-    if (isOwnApplication(application, null)) {
-        section.appendChild(createTextElement(
-            "p",
-            "You cannot review your own application.",
-            "danger-note"
-        ));
-    }
-
     const approveButton = document.createElement("button");
     approveButton.className = "approve";
     approveButton.textContent = "Approve Application";
@@ -633,11 +613,6 @@ function addApplicationReviewControls(card, application) {
     rejectButton.textContent = "Reject Application";
 
     const resultMessage = createTextElement("p", "", "message");
-
-    if (isOwnApplication(application, null)) {
-        approveButton.disabled = true;
-        rejectButton.disabled = true;
-    }
 
     section.append(approveButton, rejectButton, resultMessage);
     card.appendChild(section);
@@ -650,7 +625,7 @@ function addApplicationReviewControls(card, application) {
         rejectButton.disabled = disabled;
     }
 
-    /* SECURE APPROVAL */
+    /* APPROVE APPLICATION */
 
     approveButton.addEventListener("click", async () => {
         const selectedOfficer = officialOfficers.find(
@@ -660,13 +635,6 @@ function addApplicationReviewControls(card, application) {
         if (!selectedOfficer) {
             resultMessage.textContent =
                 "Select the correct official officer record.";
-            resultMessage.style.color = "#c62828";
-            return;
-        }
-
-        if (isOwnApplication(application, selectedOfficer)) {
-            resultMessage.textContent =
-                "You cannot approve your own application.";
             resultMessage.style.color = "#c62828";
             return;
         }
@@ -720,16 +688,9 @@ function addApplicationReviewControls(card, application) {
         await loadApplications();
     });
 
-    /* SECURE REJECTION */
+    /* REJECT APPLICATION */
 
     rejectButton.addEventListener("click", async () => {
-        if (isOwnApplication(application, null)) {
-            resultMessage.textContent =
-                "You cannot reject your own application.";
-            resultMessage.style.color = "#c62828";
-            return;
-        }
-
         const reviewNotes = notes.value.trim();
 
         if (!reviewNotes) {
