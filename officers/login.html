@@ -1,0 +1,488 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#03291f">
+<title>Officer Login | MSG FUT Minna</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --green:#063d2e;
+ --deep:#03291f;
+ --gold:#d6b36a;
+ --cream:#f8f7f2;
+ --muted:#718078;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:'DM Sans',sans-serif;
+ background:var(--cream);
+ color:#20352d;
+ min-height:100vh;
+}
+header{
+ background:var(--deep);
+ color:white;
+ padding:17px 7%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ border-bottom:3px solid var(--gold);
+}
+.brand{display:flex;align-items:center;gap:13px}
+.brand img{
+ width:49px;height:49px;
+ border-radius:12px;
+ object-fit:cover;
+ border:1px solid var(--gold);
+ background:white;
+}
+.brand h2{
+ font-family:'Playfair Display',serif;
+ font-size:19px;
+}
+.brand p{
+ color:#c7d5ce;
+ font-size:10px;
+ margin-top:3px;
+ letter-spacing:1.5px;
+}
+.back-link{
+ color:var(--gold);
+ text-decoration:none;
+ font-size:13px;
+ font-weight:700;
+}
+.hero{
+ background:
+ radial-gradient(circle at 85% 20%,rgba(214,179,106,.18),transparent 28%),
+ linear-gradient(125deg,#03291f,#07543e);
+ padding:55px 20px 90px;
+ text-align:center;
+ color:white;
+}
+.hero-label{
+ display:inline-block;
+ border:1px solid rgba(214,179,106,.55);
+ color:var(--gold);
+ padding:8px 17px;
+ border-radius:30px;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:2px;
+ margin-bottom:20px;
+}
+.hero h1{
+ font-family:'Playfair Display',serif;
+ font-size:clamp(32px,6vw,49px);
+ line-height:1.15;
+ margin-bottom:15px;
+}
+.hero h1 span{color:var(--gold)}
+.hero p{
+ max-width:540px;
+ margin:auto;
+ color:#d4e0da;
+ line-height:1.8;
+ font-size:14px;
+}
+.main{
+ width:min(480px,92%);
+ margin:-45px auto 60px;
+ position:relative;
+}
+.login-card{
+ background:white;
+ border-radius:18px;
+ box-shadow:0 18px 60px rgba(4,42,30,.12);
+ overflow:hidden;
+}
+.card-heading{
+ padding:28px 30px;
+ border-bottom:1px solid #e9eee9;
+ text-align:center;
+}
+.card-heading h2{
+ font-family:'Playfair Display',serif;
+ font-size:25px;
+ color:var(--green);
+}
+.card-heading p{
+ font-size:12px;
+ color:var(--muted);
+ margin-top:7px;
+ line-height:1.7;
+}
+form{padding:30px}
+.field{
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ margin-bottom:21px;
+}
+label{
+ font-size:12px;
+ font-weight:800;
+ color:#344c41;
+}
+input{
+ width:100%;
+ padding:15px 13px;
+ border:1px solid #dce5df;
+ border-radius:9px;
+ background:#fbfcfa;
+ color:#243b31;
+ font:inherit;
+ font-size:13px;
+ outline:none;
+}
+input:focus{
+ border-color:#18805c;
+ box-shadow:0 0 0 3px rgba(24,128,92,.10);
+ background:white;
+}
+input::placeholder{color:#a2ada6}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:75px}
+.toggle{
+ position:absolute;
+ right:12px;
+ top:50%;
+ transform:translateY(-50%);
+ border:0;
+ background:transparent;
+ color:var(--green);
+ font-size:11px;
+ font-weight:800;
+ cursor:pointer;
+}
+.submit-btn{
+ width:100%;
+ border:0;
+ border-radius:9px;
+ padding:16px;
+ background:var(--green);
+ color:white;
+ font-family:inherit;
+ font-size:14px;
+ font-weight:800;
+ cursor:pointer;
+ transition:.2s;
+}
+.submit-btn:hover{background:#07583e}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed}
+#message{
+ display:none;
+ padding:14px;
+ margin-bottom:20px;
+ border-radius:8px;
+ font-size:12px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+#message.success{display:block;background:#e9f7ef;color:#17633d}
+#message.error{display:block;background:#fff0ee;color:#a43128}
+#message.info{display:block;background:#edf4fa;color:#245477}
+.links{
+ text-align:center;
+ margin-top:23px;
+ font-size:12px;
+ line-height:2.2;
+ color:var(--muted);
+}
+.links a{
+ color:var(--green);
+ font-weight:800;
+ text-decoration:none;
+}
+.security-note{
+ margin:0 30px 28px;
+ padding:14px;
+ border-left:3px solid var(--gold);
+ background:#f4f8f4;
+ color:#53665c;
+ font-size:11px;
+ line-height:1.8;
+ border-radius:5px;
+}
+.security-note strong{color:var(--green)}
+footer{
+ text-align:center;
+ padding:25px 15px;
+ color:#748078;
+ font-size:11px;
+ line-height:1.8;
+}
+footer strong{color:var(--green)}
+@media(max-width:600px){
+ header{padding:15px 5%}
+ .brand h2{font-size:15px}
+ .brand p{font-size:9px}
+ .brand img{width:42px;height:42px}
+ .back-link{font-size:11px}
+ .hero{padding:48px 20px 78px}
+ .card-heading{padding:24px 20px}
+ form{padding:25px 22px}
+ .security-note{margin:0 22px 24px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <img src="../IMG-20261221-WA0000.jpg" alt="MSG Logo">
+  <div>
+   <h2>Muslim Students Guard</h2>
+   <p>FEDERAL UNIVERSITY OF TECHNOLOGY, MINNA</p>
+  </div>
+ </div>
+ <a class="back-link" href="../index.html">← Main Website</a>
+</header>
+
+<section class="hero">
+ <div class="hero-label">OFFICIAL OFFICER PORTAL</div>
+ <h1>Officer <span>Login</span></h1>
+ <p>
+  Secure access for approved officers of the Muslim Students Guard,
+  Federal University of Technology, Minna.
+ </p>
+</section>
+
+<main class="main">
+ <div class="login-card">
+
+  <div class="card-heading">
+   <h2>Welcome Back</h2>
+   <p>Sign in with the email address and password used during registration.</p>
+  </div>
+
+  <form id="loginForm">
+
+   <div class="field">
+    <label for="email">Email Address</label>
+    <input
+     id="email"
+     type="email"
+     placeholder="Enter your registered email"
+     autocomplete="username"
+     required
+    >
+   </div>
+
+   <div class="field">
+    <label for="password">Password</label>
+    <div class="password-wrap">
+     <input
+      id="password"
+      type="password"
+      placeholder="Enter your password"
+      autocomplete="current-password"
+      required
+     >
+     <button class="toggle" type="button" id="togglePassword">
+      SHOW
+     </button>
+    </div>
+   </div>
+
+   <div id="message" role="status" aria-live="polite"></div>
+
+   <button class="submit-btn" id="loginBtn" type="submit">
+    Sign In to Officer Portal →
+   </button>
+
+   <div class="links">
+    Need an officer account?
+    <a href="register.html">Register Here</a>
+    <br>
+    <a href="../index.html">Return to Main Website</a>
+   </div>
+
+  </form>
+
+  <div class="security-note">
+   <strong>Security Notice</strong><br>
+   Access is restricted to officers whose applications have been
+   formally approved and linked to their official MSG directory records.
+   Registration alone does not grant access.
+  </div>
+
+ </div>
+</main>
+
+<footer>
+ <strong>Muslim Students Guard (MSG)</strong><br>
+ Muslim Students' Society of Nigeria (MSSN)<br>
+ Federal University of Technology, Minna<br>
+ © 2026 MSG FUT Minna. All rights reserved.
+</footer>
+
+<script type="module">
+import { createClient } from
+"https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL =
+ "https://gddthfilkpslygnljsxo.supabase.co";
+
+const SUPABASE_ANON_KEY =
+ "sb_publishable_3U9jDhJT8PCh49Z_TDOCPg_myP1UWUy";
+
+const supabase = createClient(
+ SUPABASE_URL,
+ SUPABASE_ANON_KEY
+);
+
+const form = document.getElementById("loginForm");
+const button = document.getElementById("loginBtn");
+const message = document.getElementById("message");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+
+function showMessage(type, text){
+ message.className = type;
+ message.textContent = text;
+}
+
+document.getElementById("togglePassword")
+.addEventListener("click", () => {
+ const showing = passwordInput.type === "text";
+ passwordInput.type = showing ? "password" : "text";
+ document.getElementById("togglePassword").textContent =
+  showing ? "SHOW" : "HIDE";
+});
+
+async function verifyOfficerAccess(user){
+
+ // Only an officially linked officer record grants access.
+ const { data: officer, error } = await supabase
+  .from("officers")
+  .select("id, full_name, position, campus, user_id, is_published")
+  .eq("user_id", user.id)
+  .maybeSingle();
+
+ if(error){
+  console.error("Officer verification error:", error);
+  throw new Error(
+   "We could not verify your officer record. Please try again later or contact the website administrator."
+  );
+ }
+
+ if(!officer){
+  throw new Error(
+   "Your account is not linked to an approved officer appointment. If your application is still pending, wait for administrative approval."
+  );
+ }
+
+ if(!officer.is_published){
+  throw new Error(
+   "Your officer directory record is not currently published. Please contact the website administrator."
+  );
+ }
+
+ return officer;
+}
+
+form.addEventListener("submit", async event => {
+ event.preventDefault();
+
+ message.className = "";
+ message.textContent = "";
+
+ const email = emailInput.value.trim().toLowerCase();
+ const password = passwordInput.value;
+
+ button.disabled = true;
+ button.textContent = "Authenticating...";
+
+ try{
+  const { data, error } = await supabase.auth
+   .signInWithPassword({ email, password });
+
+  if(error) throw error;
+
+  if(!data.user){
+   throw new Error("Login could not be completed.");
+  }
+
+  button.textContent = "Verifying officer approval...";
+
+  try{
+   await verifyOfficerAccess(data.user);
+  }catch(accessError){
+   await supabase.auth.signOut();
+   throw accessError;
+  }
+
+  showMessage(
+   "success",
+   "Your officer account has been verified. Opening your dashboard..."
+  );
+
+  window.location.replace("dashboard.html");
+
+ }catch(error){
+  console.error("Officer login error:", error);
+
+  let errorText = error.message ||
+   "Unable to sign in. Please try again.";
+
+  if(error.code === "invalid_credentials"){
+   errorText = "Incorrect email address or password.";
+  }
+
+  if(error.code === "email_not_confirmed"){
+   errorText = "Please confirm your email address before signing in.";
+  }
+
+  showMessage("error", errorText);
+
+ }finally{
+  button.disabled = false;
+  button.textContent = "Sign In to Officer Portal →";
+ }
+});
+
+// Check an existing session and verify it before redirecting.
+async function checkExistingSession(){
+ try{
+  const { data } = await supabase.auth.getSession();
+
+  if(!data.session) return;
+
+  button.disabled = true;
+  button.textContent = "Checking existing session...";
+
+  await verifyOfficerAccess(data.session.user);
+
+  window.location.replace("dashboard.html");
+
+ }catch(error){
+  console.error("Existing session check:", error);
+
+  await supabase.auth.signOut();
+
+  showMessage(
+   "info",
+   "Your previous session could not be verified. Please sign in again."
+  );
+
+ }finally{
+  button.disabled = false;
+  button.textContent = "Sign In to Officer Portal →";
+ }
+}
+
+checkExistingSession();
+</script>
+
+</body>
+</html>
