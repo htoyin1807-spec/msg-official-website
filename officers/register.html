@@ -663,6 +663,7 @@ form.addEventListener("submit", async event => {
   const { error: applicationError } = await supabase
    .from("officer_applications")
    .insert({
+    requested_officer_id: selectedOfficer.id,
     full_name: data.full_name,
     intake_number: data.intake_number,
     position: data.position,
